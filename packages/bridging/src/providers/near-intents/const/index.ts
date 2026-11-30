@@ -8,6 +8,7 @@ import {
   optimism,
   polygon,
   plasma,
+  robinhood,
   bitcoin,
   solana,
   ChainId,
@@ -29,6 +30,7 @@ export const NEAR_INTENTS_SUPPORTED_NETWORKS = [
   optimism,
   polygon,
   plasma,
+  robinhood,
   bitcoin,
   solana,
 ]
@@ -43,6 +45,7 @@ export type NearBlockchainKey =
   | 'op'
   | 'pol'
   | 'plasma'
+  | 'hood'
   | 'btc'
   | 'sol'
 
@@ -56,6 +59,7 @@ export const NEAR_INTENTS_BLOCKCHAIN_CHAIN_IDS = {
   op: optimism.id,
   pol: polygon.id,
   plasma: plasma.id,
+  hood: robinhood.id,
   btc: bitcoin.id,
   sol: solana.id,
 } as const satisfies Record<NearBlockchainKey, ChainId>
