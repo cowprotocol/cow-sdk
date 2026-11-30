@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.1.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-contracts-ts-v4.1.1...sdk-contracts-ts-v4.1.2) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.10
+    * @cowprotocol/sdk-config bumped to 2.11.4
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-viem-adapter bumped to 0.3.41
+
 ## [4.1.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-contracts-ts-v4.1.0...sdk-contracts-ts-v4.1.1) (2026-11-24)
 
 

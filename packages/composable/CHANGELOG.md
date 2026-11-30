@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.8.18](https://github.com/cowprotocol/cow-sdk/compare/sdk-composable-v1.8.17...sdk-composable-v1.8.18) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.10
+    * @cowprotocol/sdk-config bumped to 2.11.4
+    * @cowprotocol/sdk-contracts-ts bumped to 4.1.2
+    * @cowprotocol/sdk-cow-shed bumped to 0.6.11
+    * @cowprotocol/sdk-order-book bumped to 4.7.2
+    * @cowprotocol/sdk-order-signing bumped to 1.1.29
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-viem-adapter bumped to 0.3.41
+
 ## [1.8.17](https://github.com/cowprotocol/cow-sdk/compare/sdk-composable-v1.8.16...sdk-composable-v1.8.17) (2026-11-24)
 
 

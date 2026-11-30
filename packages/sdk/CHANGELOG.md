@@ -1,5 +1,25 @@
 # Changelog
 
+## [9.3.7](https://github.com/cowprotocol/cow-sdk/compare/cow-sdk-v9.3.6...cow-sdk-v9.3.7) (2026-11-30)
+
+
+### 🐛 Bug Fixes
+
+* mark Solana and Robinhood as available chains ([#1114](https://github.com/cowprotocol/cow-sdk/issues/1114)) ([129906e](https://github.com/cowprotocol/cow-sdk/commit/129906e26f1d673a34a8b8a139f5c67e58b18268))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.3
+    * @cowprotocol/sdk-common bumped to 0.14.10
+    * @cowprotocol/sdk-config bumped to 2.11.4
+    * @cowprotocol/sdk-contracts-ts bumped to 4.1.2
+    * @cowprotocol/sdk-order-book bumped to 4.7.2
+    * @cowprotocol/sdk-order-signing bumped to 1.1.29
+    * @cowprotocol/sdk-trading bumped to 2.8.5
+
 ## [9.3.6](https://github.com/cowprotocol/cow-sdk/compare/cow-sdk-v9.3.5...cow-sdk-v9.3.6) (2026-11-24)
 
 
