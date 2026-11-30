@@ -41,7 +41,7 @@
     "@cowprotocol/sdk-order-book": "workspace:*",
     "@cowprotocol/sdk-trading": "workspace:*",
     "@cowprotocol/sdk-weiroll": "workspace:*",
-    "@defuse-protocol/one-click-sdk-typescript": "0.1.25",
+    "@defuse-protocol/one-click-sdk-typescript": "0.1.26",
     "json-stable-stringify": "^1.3.0"
   },
   "devDependencies": {
