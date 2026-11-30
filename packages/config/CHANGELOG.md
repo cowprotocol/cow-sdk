@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.11.4](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v2.11.3...sdk-config-v2.11.4) (2026-11-30)
+
+
+### 🐛 Bug Fixes
+
+* mark Solana and Robinhood as available chains ([#1114](https://github.com/cowprotocol/cow-sdk/issues/1114)) ([129906e](https://github.com/cowprotocol/cow-sdk/commit/129906e26f1d673a34a8b8a139f5c67e58b18268))
+
 ## [2.11.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v2.11.2...sdk-config-v2.11.3) (2026-11-24)
 
 

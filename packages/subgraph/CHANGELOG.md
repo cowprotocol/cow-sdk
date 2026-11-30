@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.3.4](https://github.com/cowprotocol/cow-sdk/compare/sdk-subgraph-v1.3.3...sdk-subgraph-v1.3.4) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.10
+    * @cowprotocol/sdk-config bumped to 2.11.4
+
 ## [1.3.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-subgraph-v1.3.2...sdk-subgraph-v1.3.3) (2026-11-24)
 
 

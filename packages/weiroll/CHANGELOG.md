@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.2.17](https://github.com/cowprotocol/cow-sdk/compare/sdk-weiroll-v0.2.16...sdk-weiroll-v0.2.17) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.10
+    * @cowprotocol/sdk-config bumped to 2.11.4
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-viem-adapter bumped to 0.3.41
+
 ## [0.2.16](https://github.com/cowprotocol/cow-sdk/compare/sdk-weiroll-v0.2.15...sdk-weiroll-v0.2.16) (2026-11-24)
 
 
