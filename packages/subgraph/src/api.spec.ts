@@ -336,7 +336,6 @@ describe('CoW subgraph URL', () => {
       [SupportedChainId.POLYGON]: null,
       [SupportedChainId.AVALANCHE]: null,
       [SupportedChainId.BNB]: null,
-      [SupportedChainId.LINEA]: null,
       [SupportedChainId.PLASMA]: null,
       [SupportedChainId.INK]: null,
       [SupportedChainId.ROBINHOOD]: null,

@@ -8,7 +8,6 @@ import { avalanche } from '../details/avalanche'
 import { polygon } from '../details/polygon'
 import { bnb } from '../details/bnb'
 import { optimism } from '../details/optimism'
-import { linea } from '../details/linea'
 import { plasma } from '../details/plasma'
 import { ink } from '../details/ink'
 import { robinhood } from '../details/robinhood'
@@ -27,7 +26,6 @@ export const ALL_SUPPORTED_CHAINS_MAP: Record<SupportedChainId, ChainInfo> = {
   [SupportedChainId.POLYGON]: polygon,
   [SupportedChainId.BNB]: bnb,
   [SupportedChainId.PLASMA]: plasma,
-  [SupportedChainId.LINEA]: linea,
   [SupportedChainId.INK]: ink,
   [SupportedChainId.ROBINHOOD]: robinhood,
   [SupportedChainId.SEPOLIA]: sepolia,
