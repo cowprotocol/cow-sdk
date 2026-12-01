@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v2.2.2...sdk-trading-solana-v3.0.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **solana:** link an on-chain order to its quote with a memo ([#1111](https://github.com/cowprotocol/cow-sdk/issues/1111))
+
+### ✨ Features
+
+* **solana:** link an on-chain order to its quote with a memo ([#1111](https://github.com/cowprotocol/cow-sdk/issues/1111)) ([71a3a83](https://github.com/cowprotocol/cow-sdk/commit/71a3a837686242060a95fa882fd03ff7f098feeb))
+
 ## [2.2.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v2.2.1...sdk-trading-solana-v2.2.2) (2026-11-30)
 
 
