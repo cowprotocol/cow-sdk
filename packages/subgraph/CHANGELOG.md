@@ -1,5 +1,24 @@
 # Changelog
 
+## [2.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-subgraph-v1.3.4...sdk-subgraph-v2.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118))
+
+### ✨ Features
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118)) ([b932c2d](https://github.com/cowprotocol/cow-sdk/commit/b932c2d4e28255293a7c434b59d05eb79e86f59a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.11
+    * @cowprotocol/sdk-config bumped to 3.0.0
+
 ## [1.3.4](https://github.com/cowprotocol/cow-sdk/compare/sdk-subgraph-v1.3.3...sdk-subgraph-v1.3.4) (2026-11-30)
 
 

@@ -1,6 +1,6 @@
 {
   "name": "@cowprotocol/sdk-flash-loans",
-  "version": "4.1.7",
+  "version": "5.0.0",
   "description": "Flash loans for CoW Protocol",
   "repository": {
     "type": "git",
