@@ -33,7 +33,6 @@ const PLASMA_ID = 9745
 const ARBITRUM_ONE_ID = 42161
 const AVALANCHE_ID = 43114
 const INK_ID = 57073
-const LINEA_ID = 59144
 const SEPOLIA_ID = 11155111
 const OPTIMISM_ID = 10
 // it's not a standard solution, we set up our specific id as an our internal convention
@@ -54,7 +53,6 @@ export enum EvmChains {
   ARBITRUM_ONE = ARBITRUM_ONE_ID,
   AVALANCHE = AVALANCHE_ID,
   INK = INK_ID,
-  LINEA = LINEA_ID,
   SEPOLIA = SEPOLIA_ID,
   OPTIMISM = OPTIMISM_ID,
 }
@@ -82,7 +80,6 @@ export enum SupportedChainId {
   ARBITRUM_ONE = ARBITRUM_ONE_ID,
   AVALANCHE = AVALANCHE_ID,
   INK = INK_ID,
-  LINEA = LINEA_ID,
   SEPOLIA = SEPOLIA_ID,
   SOLANA = SOLANA_ID,
 }

@@ -15,8 +15,6 @@ export const ACROSS_SPOOK_CONTRACT_ADDRESSES: Record<TargetChainId, string | und
   [SupportedChainId.POLYGON]: '0x9295ee1d8C5b022Be115A2AD3c30C72E34e7F096',
   // https://docs.across.to/reference/contract-addresses/bnb-smart-chain
   [SupportedChainId.BNB]: '0x4e8E101924eDE233C13e2D8622DC8aED2872d505',
-  // https://docs.across.to/reference/contract-addresses/linea-chain-id-59144
-  [SupportedChainId.LINEA]: '0x7E63A5f1a8F0B4d0934B2f2327DAED3F6bb2ee75',
   // https://docs.across.to/reference/contract-addresses/plasma
   [SupportedChainId.PLASMA]: '0x50039fAEfebef707cFD94D6d462fE6D10B39207a',
   // https://docs.across.to/reference/contract-addresses/ink-chain-id-57073
@@ -45,7 +43,6 @@ export const ACROSS_MATH_CONTRACT_ADDRESSES: Record<TargetChainId, string | unde
   [SupportedChainId.POLYGON]: undefined,
   [SupportedChainId.AVALANCHE]: undefined,
   [SupportedChainId.BNB]: undefined, // TODO: confirm
-  [SupportedChainId.LINEA]: undefined, // TODO: confirm
   [SupportedChainId.PLASMA]: undefined, // TODO: confirm
   [SupportedChainId.INK]: undefined, // TODO: confirm
   [SupportedChainId.ROBINHOOD]: undefined,

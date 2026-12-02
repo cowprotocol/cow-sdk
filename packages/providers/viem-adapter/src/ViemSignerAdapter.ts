@@ -127,7 +127,7 @@ export class ViemSignerAdapter extends AbstractSigner<PublicClient> {
     const formattedTx = this._formatTxParams(txParams)
     // `eth_estimateGas` is called directly via `publicClient.request`, bypassing
     // viem's parameter formatting. Strict go-ethereum RPCs (BNB Chain, Arbitrum One,
-    // Polygon, Avalanche, Linea) unmarshal `value` into `*hexutil.Big`, which
+    // Polygon, Avalanche) unmarshal `value` into `*hexutil.Big`, which
     // requires a 0x-prefixed hex string. Callers (e.g. the SDK's eth-flow path,
     // which forwards `orderToSign.sellAmount` from `BigInt.toString()`) pass `value`
     // through as a decimal string, so hex-encode it here to satisfy the RPC.
