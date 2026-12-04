@@ -83,13 +83,16 @@ const STATUS_CODES_TO_RETRY = [
 const MAX_RATE_LIMIT_RETRIES = 2
 /** Longest wait before retrying a 429. A longer `Retry-After` is returned to the caller instead. */
 const MAX_RATE_LIMIT_DELAY_MS = 5_000
-/** Upper bound of the random wait before the first retry of a 429 without a valid `Retry-After`; doubles after. */
+/**
+ * Shortest wait before the first retry of a 429 without a valid `Retry-After`: the API's 1 request/s quote limit.
+ * The wait is random within [1x, 2x) of this value, and doubles for the second retry.
+ */
 const RATE_LIMIT_FALLBACK_DELAY_MS = 1_000
 
 function retryRateLimited(error: OrderBookApiError, attemptNumber: number): boolean | Promise<boolean> {
   if (attemptNumber > MAX_RATE_LIMIT_RETRIES) return false
 
-  const delayMs = error.retryAfterMs ?? Math.random() * RATE_LIMIT_FALLBACK_DELAY_MS * 2 ** (attemptNumber - 1)
+  const delayMs = error.retryAfterMs ?? RATE_LIMIT_FALLBACK_DELAY_MS * 2 ** (attemptNumber - 1) * (1 + Math.random())
   if (delayMs > MAX_RATE_LIMIT_DELAY_MS) return false
 
   return new Promise((resolve) => setTimeout(() => resolve(true), delayMs))
@@ -99,8 +102,9 @@ function retryRateLimited(error: OrderBookApiError, attemptNumber: number): bool
  * The default backoff options for CoW Protocol's API.
  *
  * - `408`, `425`, `5xx` and network errors: up to 10 attempts with exponential backoff.
- * - `429`: at most 2 retries. Each waits for `Retry-After`, or a random delay when it is absent, before the usual
- *   backoff delay. A `Retry-After` above 5 s is returned to the caller without retrying.
+ * - `429`: at most 2 retries. Each waits for `Retry-After` before the usual backoff delay. Without a valid
+ *   `Retry-After`, it waits a random 1–2 s, then 2–4 s. A `Retry-After` above 5 s is returned to the caller
+ *   without retrying.
  * - Other errors are not retried.
  *
  * Custom `backoffOpts` replace these options entirely; spread them to keep the retry rules. The 429 wait runs in
@@ -126,7 +130,7 @@ export const DEFAULT_BACKOFF_OPTIONS: BackoffOptions = {
  * The default rate limiter options for CoW Protocol's API.
  *
  * This only throttles requests on the client side. The API enforces its own limits, which differ per endpoint:
- * @see {@link https://docs.cow.fi/cow-protocol/integrate/api#rate-limits}
+ * @see {@link https://docs.cow.fi/cow-protocol/integrate/rate-limits}
  */
 export const DEFAULT_LIMITER_OPTIONS: RateLimiterOpts = {
   tokensPerInterval: 5,
