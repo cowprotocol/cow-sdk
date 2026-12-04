@@ -5,6 +5,7 @@ import {
   DEFAULT_MAX_PRIORITY_FEE_LAMPORTS,
   FALLBACK_COMPUTE_UNIT_LIMIT,
   getPriorityFeeLamports,
+  getRuntimeDefaultComputeUnitLimit,
   resolveSolanaComputeBudget,
   SPONSORED_PRIORITY_FEE_CEILING_LAMPORTS,
 } from './computeBudget'
@@ -161,8 +162,9 @@ describe('resolveSolanaComputeBudget', () => {
   })
 
   // Real creations consume a fraction of the 200,000 units per instruction the runtime grants for
-  // free, so the fallback is what was measured rather than what the bundle's shape suggests.
-  it('keeps the fallback limit flat however many instructions the bundle carries', async () => {
+  // free, so the default stays what was measured rather than what the bundle's shape suggests. A
+  // caller whose bundle is not a creation opts out with `fallbackUnitLimit` below.
+  it('keeps the default fallback flat however many instructions the bundle carries', async () => {
     const { connection } = mockConnection(null, [0])
 
     const { unitLimit } = await resolveSolanaComputeBudget(connection, {
@@ -171,6 +173,87 @@ describe('resolveSolanaComputeBudget', () => {
     })
 
     expect(unitLimit).toBe(FALLBACK_COMPUTE_UNIT_LIMIT)
+  })
+
+  it('budgets the fallback the caller named instead of the creation-sized default', async () => {
+    const { connection } = mockConnection(null, [0])
+
+    const { unitLimit } = await resolveSolanaComputeBudget(connection, {
+      instructions: INSTRUCTIONS,
+      feePayer: FEE_PAYER,
+      fallbackUnitLimit: 400_000,
+    })
+
+    expect(unitLimit).toBe(400_000)
+  })
+
+  it('budgets the named fallback when the simulation throws', async () => {
+    const connection = {
+      simulateTransaction: jest.fn().mockRejectedValue(new Error('503')),
+      getRecentPrioritizationFees: jest.fn().mockResolvedValue([]),
+    } as unknown as Connection
+
+    const { unitLimit } = await resolveSolanaComputeBudget(connection, {
+      instructions: INSTRUCTIONS,
+      feePayer: FEE_PAYER,
+      fallbackUnitLimit: 400_000,
+    })
+
+    expect(unitLimit).toBe(400_000)
+  })
+
+  // An unclamped fallback keeps its raw size in the price calculation while the runtime grants only
+  // the cap, so the transaction pays less than the ceiling it was held to.
+  it('caps a named fallback at the largest limit the runtime accepts', async () => {
+    const market = Array(10).fill(DEFAULT_COMPUTE_UNIT_PRICE_MICRO_LAMPORTS)
+
+    const budget = await resolveSolanaComputeBudget(mockConnection(null, market).connection, {
+      instructions: INSTRUCTIONS,
+      feePayer: FEE_PAYER,
+      fallbackUnitLimit: 2_000_000,
+    })
+
+    expect(budget.unitLimit).toBe(1_400_000)
+    expect(getPriorityFeeLamports(budget)).toBe(DEFAULT_MAX_PRIORITY_FEE_LAMPORTS)
+  })
+
+  // What a large fallback actually costs: the fee rises to the ceiling instead of staying at what
+  // the market price alone would have charged, and the price per unit — what validators rank by —
+  // falls with it. Asserting only `<= the maximum` would hide both.
+  it('pays the ceiling, at a lower price per unit, on a large named fallback', async () => {
+    const market = Array(10).fill(DEFAULT_COMPUTE_UNIT_PRICE_MICRO_LAMPORTS)
+
+    const modest = await resolveSolanaComputeBudget(mockConnection(null, market).connection, {
+      instructions: INSTRUCTIONS,
+      feePayer: FEE_PAYER,
+    })
+    const generous = await resolveSolanaComputeBudget(mockConnection(null, market).connection, {
+      instructions: INSTRUCTIONS,
+      feePayer: FEE_PAYER,
+      fallbackUnitLimit: getRuntimeDefaultComputeUnitLimit(22),
+    })
+
+    expect(getPriorityFeeLamports(modest)).toBe(3_000)
+    expect(getPriorityFeeLamports(generous)).toBe(DEFAULT_MAX_PRIORITY_FEE_LAMPORTS)
+    expect(generous.unitPriceMicroLamports).toBeLessThan(modest.unitPriceMicroLamports)
+  })
+
+  // The route most likely to be taken in production, and the one a flat `FALLBACK_COMPUTE_UNIT_LIMIT`
+  // on the timeout argument would silently keep.
+  it('budgets the named fallback when a lookup never settles', async () => {
+    const connection = {
+      simulateTransaction: jest.fn(() => new Promise(() => undefined)),
+      getRecentPrioritizationFees: jest.fn(() => new Promise(() => undefined)),
+    } as unknown as Connection
+
+    const { unitLimit } = await resolveSolanaComputeBudget(connection, {
+      instructions: INSTRUCTIONS,
+      feePayer: FEE_PAYER,
+      rpcTimeoutMs: 1,
+      fallbackUnitLimit: 400_000,
+    })
+
+    expect(unitLimit).toBe(400_000)
   })
 
   it('holds the priority fee under the default maximum when the caller names none', async () => {
@@ -229,5 +312,30 @@ describe('resolveSolanaComputeBudget', () => {
     })
 
     expect(unitLimit).toBe(FALLBACK_COMPUTE_UNIT_LIMIT)
+  })
+})
+
+describe('getRuntimeDefaultComputeUnitLimit', () => {
+  it('grants the runtime per-instruction allowance', () => {
+    expect(getRuntimeDefaultComputeUnitLimit(1)).toBe(200_000)
+    expect(getRuntimeDefaultComputeUnitLimit(5)).toBe(1_000_000)
+  })
+
+  // Exported, so it must not hand back a limit the chain rejects — and a zero limit would divide by
+  // zero where the price is held under the ceiling.
+  it('never returns less than one instruction is granted', () => {
+    expect(getRuntimeDefaultComputeUnitLimit(0)).toBe(200_000)
+    expect(getRuntimeDefaultComputeUnitLimit(-5)).toBe(200_000)
+  })
+
+  it('caps at the largest limit the runtime accepts', () => {
+    expect(getRuntimeDefaultComputeUnitLimit(7)).toBe(1_400_000)
+    expect(getRuntimeDefaultComputeUnitLimit(100)).toBe(1_400_000)
+  })
+
+  // The case the parameter exists for: ten cancellations plus their reclaims, which the
+  // creation-sized default would cap far below what they consume.
+  it('clears the creation-sized default for a full cancellation batch', () => {
+    expect(getRuntimeDefaultComputeUnitLimit(22)).toBeGreaterThan(FALLBACK_COMPUTE_UNIT_LIMIT)
   })
 })
