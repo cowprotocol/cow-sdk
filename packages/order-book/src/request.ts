@@ -84,8 +84,9 @@ const MAX_RATE_LIMIT_RETRIES = 2
 /** Longest wait before retrying a 429. A longer `Retry-After` is returned to the caller instead. */
 const MAX_RATE_LIMIT_DELAY_MS = 5_000
 /**
- * Shortest wait before the first retry of a 429 without a valid `Retry-After`: the API's 1 request/s quote limit.
- * The wait is random within [1x, 2x) of this value, and doubles for the second retry.
+ * Shortest wait before retrying a 429 without a valid `Retry-After`: the API's 1 request/s quote limit.
+ * The wait is random within [1x, 2x) of this value after the first failed attempt, and doubles after the second.
+ * Failed attempts are counted whatever their status, so a 429 that follows a 5xx already gets the doubled wait.
  */
 const RATE_LIMIT_FALLBACK_DELAY_MS = 1_000
 
@@ -102,8 +103,9 @@ function retryRateLimited(error: OrderBookApiError, attemptNumber: number): bool
  * The default backoff options for CoW Protocol's API.
  *
  * - `408`, `425`, `5xx` and network errors: up to 10 attempts with exponential backoff.
- * - `429`: at most 2 retries. Each waits for `Retry-After` before the usual backoff delay. Without a valid
- *   `Retry-After`, it waits a random 1–2 s, then 2–4 s. A `Retry-After` above 5 s is returned to the caller
+ * - `429`: retried only after the first or second failed attempt, whatever its status, so at most twice. Each retry
+ *   waits for `Retry-After` before the usual backoff delay. Without a valid `Retry-After`, it waits a random 1–2 s
+ *   after the first failed attempt and 2–4 s after the second. A `Retry-After` above 5 s is returned to the caller
  *   without retrying.
  * - Other errors are not retried.
  *

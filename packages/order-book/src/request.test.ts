@@ -237,6 +237,17 @@ describe('DEFAULT_BACKOFF_OPTIONS retry policy', () => {
       expect(error?.response.status).toBe(429)
     })
 
+    it('counts earlier failures when picking the fallback wait for a 429', async () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.5)
+      mockResponses({ status: 500 }, rateLimited(), OK)
+
+      const { result } = await run()
+
+      expect(result).toEqual({ ok: true })
+      // The 429 is the second failed attempt: 2000 ms * 1.5 = 3000 ms, plus the 200 ms backoff delay
+      expect(callOffsets).toEqual([0, 100, 3300])
+    })
+
     it('keeps retrying 5xx after a retried 429, within numOfAttempts', async () => {
       mockResponses(rateLimited({ 'Retry-After': '1' }), { status: 503 }, OK)
 

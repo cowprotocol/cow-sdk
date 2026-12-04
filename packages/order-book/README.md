@@ -164,7 +164,7 @@ const sdk = new TradingSdk(
 
 The API enforces its own [rate limits](https://docs.cow.fi/cow-protocol/integrate/rate-limits); `limiterOpts` only throttles requests on the client side.
 
-With the default `backoffOpts` (`DEFAULT_BACKOFF_OPTIONS`), `408`, `425`, `5xx` and network errors are retried up to 10 attempts. A `429` is retried at most twice: the SDK waits for `Retry-After` (or a random 1–2 s, then 2–4 s, when it is absent), and returns the error straight away if `Retry-After` is above 5 s. The thrown `OrderBookApiError` exposes `retryAfterMs` and `rateLimitHeaders`. In browsers, these headers are only readable if the API lists them in `Access-Control-Expose-Headers`.
+With the default `backoffOpts` (`DEFAULT_BACKOFF_OPTIONS`), `408`, `425`, `5xx` and network errors are retried up to 10 attempts. A `429` is retried only after the first or second failed attempt, whatever its status, so at most twice. The SDK waits for `Retry-After` or, when it is absent, a random 1–2 s after the first failed attempt and 2–4 s after the second. It returns the error straight away if `Retry-After` is above 5 s. The thrown `OrderBookApiError` exposes `retryAfterMs` and `rateLimitHeaders`. In browsers, these headers are only readable if the API lists them in `Access-Control-Expose-Headers`.
 
 Custom `backoffOpts` replace the defaults; spread `DEFAULT_BACKOFF_OPTIONS` to keep its retry rules:
 
