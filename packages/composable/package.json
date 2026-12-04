@@ -1,6 +1,6 @@
 {
   "name": "@cowprotocol/sdk-composable",
-  "version": "1.8.19",
+  "version": "1.8.20",
   "description": "TypeScript composable features for CoW Protocol SDK",
   "repository": {
     "type": "git",

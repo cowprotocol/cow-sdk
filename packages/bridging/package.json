@@ -1,6 +1,6 @@
 {
   "name": "@cowprotocol/sdk-bridging",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "Bridging for CoW Protocol",
   "repository": {
     "type": "git",
