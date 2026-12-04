@@ -202,6 +202,21 @@ describe('resolveSolanaComputeBudget', () => {
     expect(unitLimit).toBe(400_000)
   })
 
+  // An unclamped fallback keeps its raw size in the price calculation while the runtime grants only
+  // the cap, so the transaction pays less than the ceiling it was held to.
+  it('caps a named fallback at the largest limit the runtime accepts', async () => {
+    const market = Array(10).fill(DEFAULT_COMPUTE_UNIT_PRICE_MICRO_LAMPORTS)
+
+    const budget = await resolveSolanaComputeBudget(mockConnection(null, market).connection, {
+      instructions: INSTRUCTIONS,
+      feePayer: FEE_PAYER,
+      fallbackUnitLimit: 2_000_000,
+    })
+
+    expect(budget.unitLimit).toBe(1_400_000)
+    expect(getPriorityFeeLamports(budget)).toBe(DEFAULT_MAX_PRIORITY_FEE_LAMPORTS)
+  })
+
   // What a large fallback actually costs: the fee rises to the ceiling instead of staying at what
   // the market price alone would have charged, and the price per unit — what validators rank by —
   // falls with it. Asserting only `<= the maximum` would hide both.

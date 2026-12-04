@@ -30,12 +30,14 @@ export const FALLBACK_COMPUTE_UNIT_LIMIT = 60_000
 
 const MAX_COMPUTE_UNIT_LIMIT = 1_400_000
 
-// What the runtime grants per instruction to a transaction that sets no limit of its own.
+// What the runtime grants a non-builtin instruction in a transaction that sets no limit of its own.
+// A builtin one is granted 3,000, so counting every instruction at this rate only ever over-budgets.
 const RUNTIME_DEFAULT_UNITS_PER_INSTRUCTION = 200_000
 
 /**
- * Compute units the runtime would grant `instructionCount` instructions on its own, had the
- * transaction set no limit at all.
+ * An upper bound on the compute units the runtime would grant `instructionCount` instructions on its
+ * own, had the transaction set no limit at all. Every instruction is counted at the non-builtin
+ * allowance, which an instruction count alone cannot tell apart from a builtin one.
  *
  * Budgeting this as the fallback leaves a bundle no worse off than it was before anyone set a limit
  * for it, which is what a caller bundling a batch it cannot size wants: pinning a limit replaces the
@@ -51,10 +53,14 @@ const RUNTIME_DEFAULT_UNITS_PER_INSTRUCTION = 200_000
  * bundle genuinely cannot be sized.
  */
 export function getRuntimeDefaultComputeUnitLimit(instructionCount: number): number {
-  // Zero would be rejected on-chain, and it divides by zero when the price is held under the ceiling.
-  const instructions = Math.max(1, Math.floor(instructionCount))
+  return clampUnitLimit(Math.max(1, Math.floor(instructionCount)) * RUNTIME_DEFAULT_UNITS_PER_INSTRUCTION)
+}
 
-  return Math.min(instructions * RUNTIME_DEFAULT_UNITS_PER_INSTRUCTION, MAX_COMPUTE_UNIT_LIMIT)
+// Above the cap the runtime grants the maximum but `resolveSolanaComputeBudget` still divides the fee
+// ceiling by the raw number, so the transaction would underpay the ceiling it is held to; at zero that
+// division has no result at all, and a zero limit is rejected on-chain regardless.
+function clampUnitLimit(units: number): number {
+  return Math.min(Math.max(1, units), MAX_COMPUTE_UNIT_LIMIT)
 }
 
 const DEFAULT_RPC_TIMEOUT_MS = 3_000
@@ -89,9 +95,10 @@ export interface ResolveSolanaComputeBudgetParams {
   rpcTimeoutMs?: number
   /**
    * Units budgeted when the simulation below cannot size the bundle. Defaults to
-   * {@link FALLBACK_COMPUTE_UNIT_LIMIT}, which fits one order creation — a caller bundling more
-   * than that should pass {@link getRuntimeDefaultComputeUnitLimit} of its instruction count
-   * instead, or an unsimulated bundle is capped below what it consumes.
+   * {@link FALLBACK_COMPUTE_UNIT_LIMIT} and capped at the runtime maximum of 1,400,000. The default
+   * fits one order creation — a caller bundling more than that should pass
+   * {@link getRuntimeDefaultComputeUnitLimit} of its instruction count instead, or an unsimulated
+   * bundle is capped below what it consumes.
    */
   fallbackUnitLimit?: number
 }
@@ -146,7 +153,7 @@ export async function resolveSolanaComputeBudget(
 ): Promise<SolanaComputeBudget> {
   const maxPriorityFee = maxPriorityFeeLamports ?? DEFAULT_MAX_PRIORITY_FEE_LAMPORTS
   const timeoutMs = rpcTimeoutMs ?? DEFAULT_RPC_TIMEOUT_MS
-  const fallbackLimit = fallbackUnitLimit ?? FALLBACK_COMPUTE_UNIT_LIMIT
+  const fallbackLimit = clampUnitLimit(fallbackUnitLimit ?? FALLBACK_COMPUTE_UNIT_LIMIT)
 
   const [unitLimit, price] = await Promise.all([
     withTimeout(simulateUnitLimit(connection, instructions, feePayer, fallbackLimit), timeoutMs, fallbackLimit),
@@ -185,7 +192,7 @@ async function simulateUnitLimit(
 
     if (value.err || !value.unitsConsumed) return fallbackUnitLimit
 
-    return Math.min(Math.ceil(value.unitsConsumed * SIMULATED_UNITS_MARGIN) + WALLET_GUARD_UNITS, MAX_COMPUTE_UNIT_LIMIT)
+    return clampUnitLimit(Math.ceil(value.unitsConsumed * SIMULATED_UNITS_MARGIN) + WALLET_GUARD_UNITS)
   } catch {
     return fallbackUnitLimit
   }
