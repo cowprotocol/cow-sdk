@@ -12,7 +12,7 @@ import {
   orderQuoteResponse,
   quoteBridgeRequest,
 } from './mock/bridgeRequestMocks'
-import { OrderBookApi } from '@cowprotocol/sdk-order-book'
+import { OrderBookApi, OrderBookApiError } from '@cowprotocol/sdk-order-book'
 import { EVM_NATIVE_CURRENCY_ADDRESS, SupportedChainId, TokenInfo } from '@cowprotocol/sdk-config'
 import { getHookMockForCostEstimation } from '../hooks/utils'
 import { createAdapters } from '../../tests/setup'
@@ -289,6 +289,25 @@ adapterNames.forEach((adapterName) => {
           .mockRejectedValueOnce(new Error('Not Found'))
 
         await expect(postOrder(quoteBridgeRequest)).rejects.toBe(noRoutesError)
+      })
+
+      it('should stop and surface a rate limit from the swap quote into a fallback', async () => {
+        const rateLimitError = new OrderBookApiError(new Response(null, { status: 429 }), undefined)
+        getQuoteMock.mockRejectedValueOnce(noRoutesError)
+        ;(orderBookApi.getQuote as jest.Mock)
+          .mockResolvedValueOnce(orderQuoteResponse)
+          .mockRejectedValue(rateLimitError)
+
+        // Correlated tokens make 3 candidates (USDT, COW, RND), so stopping after COW is observable
+        await expect(
+          getQuoteWithBridge(mockProvider, {
+            swapAndBridgeRequest: quoteBridgeRequest,
+            tradingSdk,
+            advancedSettings: { getCorrelatedTokens: async () => [cow.address, rnd.address] },
+          }),
+        ).rejects.toBe(rateLimitError)
+
+        expect(orderBookApi.getQuote).toHaveBeenCalledTimes(2)
       })
 
       it('should surface a more relevant error from a fallback', async () => {

@@ -14,7 +14,7 @@ import {
   tradeParameters,
 } from '../mock/bridgeRequestMocks'
 import { QuoteResultsWithSigner, TradingSdk } from '@cowprotocol/sdk-trading'
-import { OrderBookApi } from '@cowprotocol/sdk-order-book'
+import { OrderBookApi, OrderBookApiError } from '@cowprotocol/sdk-order-book'
 import { SupportedChainId } from '@cowprotocol/sdk-config'
 import { BridgingSdkConfig } from '../types'
 import { setGlobalAdapter } from '@cowprotocol/sdk-common'
@@ -255,6 +255,17 @@ adapterNames.forEach((adapterName) => {
         expect(result?.providerDappId).toBe('cow-sdk://bridging/providers/mock2')
         expect(result?.error).toBeInstanceOf(BridgeProviderQuoteError)
         expect((result?.error as BridgeProviderQuoteError).message).toBe(BridgeQuoteErrors.SELL_AMOUNT_TOO_SMALL)
+      })
+
+      it('should return the order book error when the swap quote is rate limited', async () => {
+        const rateLimitError = new OrderBookApiError(new Response(null, { status: 429 }), undefined)
+        tradingSdk.getQuoteResults = jest.fn().mockRejectedValue(rateLimitError)
+
+        const result = await strategy.execute({ quoteBridgeRequest }, config.tradingSdk, config.providers)
+
+        // The 429 itself, not a provider timeout, so callers can tell they are rate limited
+        expect(result?.quote).toBeNull()
+        expect(result?.error).toBe(rateLimitError)
       })
 
       it('should return best available quote even when some providers fail', async () => {
