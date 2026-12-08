@@ -13,6 +13,7 @@ import {
   Address,
   AppDataHash,
   AppDataObject,
+  CanonicalBatchSchedule,
   CompetitionOrderStatus,
   NativePriceResponse,
   Order,
@@ -416,6 +417,21 @@ export class OrderBookApi {
    */
   getNativePrice(tokenAddress: Address, contextOverride: PartialApiContext = {}): Promise<NativePriceResponse> {
     return this.fetch({ path: `/api/v1/token/${tokenAddress}/native_price`, method: 'GET' }, contextOverride)
+  }
+
+  /**
+   * Get when the next canonical batch starts.
+   *
+   * **UNSTABLE**: this operation exists for the CoW Swap frontend. Its path, response, and semantics can change
+   * without notice.
+   *
+   * Orders with `enableWaitForCow` in their app data stay out of auctions until the next canonical batch. A 404
+   * means canonical batches are not enabled on this deployment.
+   * @param contextOverride Optional context override for this request.
+   * @returns The canonical batch schedule: interval, next batch time, seconds until it, and the smallest `validTo`.
+   */
+  getCanonicalBatchSchedule(contextOverride: PartialApiContext = {}): Promise<CanonicalBatchSchedule> {
+    return this.fetch({ path: '/api/v1/canonical_batch_schedule', method: 'GET' }, contextOverride)
   }
 
   /**

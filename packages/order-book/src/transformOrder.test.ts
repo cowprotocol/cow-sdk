@@ -10,7 +10,7 @@ const ORDER: Order = {
   appData: '0x0000000000000000000000000000000000000000000000000000000000000000',
   partiallyFillable: true,
   kind: OrderKind.BUY,
-  class: OrderClass.MARKET,
+  class: OrderClass.LIMIT,
   feeAmount: '1234567890',
   signature:
     '0x4d306ce7c770d22005bcfc00223f8d9aaa04e8a20099cc986cb9ccf60c7e876b777ceafb1e03f359ebc6d3dc84245d111a3df584212b5679cb5f9e6717b69b031b',
