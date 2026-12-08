@@ -427,6 +427,7 @@ export class OrderBookApi {
    *
    * Orders with `enableWaitForCow` in their app data stay out of auctions until the next canonical batch. A 404
    * means canonical batches are not enabled on this deployment.
+   *
    * @param contextOverride Optional context override for this request.
    * @returns The canonical batch schedule: interval, next batch time, seconds until it, and the smallest `validTo`.
    */
