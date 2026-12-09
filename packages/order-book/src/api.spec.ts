@@ -122,6 +122,32 @@ describe('CoW Api', () => {
     expect(version).toEqual('v1.2.3')
   })
 
+  test('Valid: Get canonical batch schedule', async () => {
+    const schedule = {
+      intervalSeconds: 30,
+      nextBatch: 1700000030,
+      secondsUntilNextBatch: 12,
+      nextBatchValidTo: 1700000330,
+    }
+
+    // given
+    fetchMock.mockResponseOnce(JSON.stringify(schedule), {
+      status: HTTP_STATUS_OK,
+      headers: HEADERS,
+    })
+
+    // when
+    const result = await orderBookApi.getCanonicalBatchSchedule()
+
+    // then
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.cow.fi/xdai/api/v1/canonical_batch_schedule',
+      FETCH_RESPONSE_PARAMETERS,
+    )
+    expect(result).toEqual(schedule)
+  })
+
   test('Valid: Get orders link', async () => {
     const orderLink = await orderBookApi.getOrderLink(ORDER_RESPONSE.uid)
     expect(orderLink).toEqual(`https://api.cow.fi/xdai/api/v1/orders/${ORDER_RESPONSE.uid}`)
