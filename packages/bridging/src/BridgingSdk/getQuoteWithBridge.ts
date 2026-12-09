@@ -11,7 +11,7 @@ import {
 } from '@cowprotocol/sdk-trading'
 import type { cowAppDataLatestScheme } from '@cowprotocol/sdk-app-data'
 import { getGlobalAdapter, log, SignerLike } from '@cowprotocol/sdk-common'
-import { OrderBookApi, OrderKind } from '@cowprotocol/sdk-order-book'
+import { OrderBookApi, OrderBookApiError, OrderKind } from '@cowprotocol/sdk-order-book'
 import {
   BridgeQuoteAndPost,
   BridgeQuoteResult,
@@ -93,6 +93,9 @@ function selectIntermediateTokenCandidates(rankedTokens: RankedIntermediateToken
  * so when the first candidate fails with NO_ROUTES the next ones are tried. Any other error on the first candidate is
  * thrown right away.
  *
+ * A rate limit (HTTP 429) from the order book is thrown right away on any candidate: the next candidates would only
+ * send more quotes while rate limited, and the 429 would end up hidden behind NO_ROUTES.
+ *
  * Once falling back, a candidate can fail for unrelated reasons (e.g. no CoW liquidity to swap into it). Those don't
  * replace the original error unless they are more relevant to the user (see `BridgeQuoteErrorPriorities`).
  */
@@ -106,6 +109,8 @@ async function getQuoteWithIntermediateTokenFallback(
     try {
       return await getQuoteForIntermediateToken(intermediateToken)
     } catch (error) {
+      if (error instanceof OrderBookApiError && error.response.status === 429) throw error
+
       if (index === 0) {
         if (!isNoRoutesError(error)) throw error
         bestError = error
