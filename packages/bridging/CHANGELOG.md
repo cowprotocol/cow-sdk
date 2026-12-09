@@ -1,5 +1,22 @@
 # Changelog
 
+## [5.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.0...sdk-bridging-v5.0.1) (2026-12-09)
+
+
+### 🐛 Bug Fixes
+
+* **bridge:** stop fallback intermediate-token on 429 ([#1126](https://github.com/cowprotocol/cow-sdk/issues/1126)) ([7f1b3a6](https://github.com/cowprotocol/cow-sdk/commit/7f1b3a6de963d5cbf7c804429af5e78b9c9bc3db))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.0.1
+    * @cowprotocol/sdk-trading bumped to 2.8.7
+  * devDependencies
+    * @cowprotocol/sdk-order-signing bumped to 1.1.31
+
 ## [5.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v4.7.0...sdk-bridging-v5.0.0) (2026-12-02)
 
 

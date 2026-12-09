@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.8.20](https://github.com/cowprotocol/cow-sdk/compare/sdk-composable-v1.8.19...sdk-composable-v1.8.20) (2026-12-09)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.0.1
+    * @cowprotocol/sdk-order-signing bumped to 1.1.31
+
 ## [1.8.19](https://github.com/cowprotocol/cow-sdk/compare/sdk-composable-v1.8.18...sdk-composable-v1.8.19) (2026-12-02)
 
 
