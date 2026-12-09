@@ -178,12 +178,12 @@ describe('DEFAULT_BACKOFF_OPTIONS retry policy', () => {
       const { result } = await run()
 
       expect(result).toEqual({ ok: true })
-      // Full jitter over [0, 1000) ms -> 500 ms, plus the 100 ms backoff delay
-      expect(callOffsets).toEqual([0, 600])
+      // Jitter over [1000, 2000) ms -> 1500 ms, plus the 100 ms backoff delay
+      expect(callOffsets).toEqual([0, 1600])
     })
 
     it.each([0, 0.25, 0.999])(
-      'keeps the fallback jitter within [0, 1000 * 2^(retry - 1)) ms (random = %s)',
+      'keeps the fallback jitter within [1000, 2000) * 2^(retry - 1) ms (random = %s)',
       async (random) => {
         jest.spyOn(Math, 'random').mockReturnValue(random)
         mockResponses(rateLimited())
@@ -191,8 +191,8 @@ describe('DEFAULT_BACKOFF_OPTIONS retry policy', () => {
         await run()
 
         const [first, second, third] = callOffsets as [number, number, number]
-        expect(second - first).toBeCloseTo(100 + random * 1000)
-        expect(third - second).toBeCloseTo(200 + random * 2000)
+        expect(second - first).toBeCloseTo(100 + (1 + random) * 1000)
+        expect(third - second).toBeCloseTo(200 + (1 + random) * 2000)
       },
     )
 
@@ -235,6 +235,17 @@ describe('DEFAULT_BACKOFF_OPTIONS retry policy', () => {
 
       expect(callOffsets).toEqual([0, 100, 300])
       expect(error?.response.status).toBe(429)
+    })
+
+    it('counts earlier failures when picking the fallback wait for a 429', async () => {
+      jest.spyOn(Math, 'random').mockReturnValue(0.5)
+      mockResponses({ status: 500 }, rateLimited(), OK)
+
+      const { result } = await run()
+
+      expect(result).toEqual({ ok: true })
+      // The 429 is the second failed attempt: 2000 ms * 1.5 = 3000 ms, plus the 200 ms backoff delay
+      expect(callOffsets).toEqual([0, 100, 3300])
     })
 
     it('keeps retrying 5xx after a retried 429, within numOfAttempts', async () => {
