@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-book-v5.0.0...sdk-order-book-v5.0.1) (2026-12-09)
+
+
+### 🐛 Bug Fixes
+
+* **order-book:** adjust retry floor ([#1123](https://github.com/cowprotocol/cow-sdk/issues/1123)) ([d10d3f7](https://github.com/cowprotocol/cow-sdk/commit/d10d3f7986f9741bf8e13d66d8f9e4aa38811b48))
+* **order-book:** honor Retry-After and bound HTTP 429 retries ([#1104](https://github.com/cowprotocol/cow-sdk/issues/1104)) ([414dbaa](https://github.com/cowprotocol/cow-sdk/commit/414dbaa500f87b6c9ba27d47d91081cabd596510)), closes [#1102](https://github.com/cowprotocol/cow-sdk/issues/1102)
+
 ## [5.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-book-v4.7.2...sdk-order-book-v5.0.0) (2026-12-02)
 
 
