@@ -256,6 +256,50 @@ describe('CoW Api', () => {
     expect(txOrders.length).toEqual(5)
   })
 
+  test('Valid: Get orders by uids', async () => {
+    const error = { uid: '0xdead', description: 'invalid order' }
+    fetchMock.mockResponseOnce(JSON.stringify([{ order: ETH_FLOW_ORDER_RESPONSE }, { error }]), {
+      status: HTTP_STATUS_OK,
+      headers: HEADERS,
+    })
+
+    const results = await orderBookApi.getOrdersByUids([ETH_FLOW_ORDER_RESPONSE.uid, error.uid])
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.cow.fi/xdai/api/v1/orders/by_uids',
+      expect.objectContaining({
+        ...RAW_FETCH_RESPONSE_PARAMETERS,
+        body: JSON.stringify([ETH_FLOW_ORDER_RESPONSE.uid, error.uid]),
+        method: 'POST',
+      }),
+    )
+    // Orders get the same transform as getOrder(): EthFlow owner and sell token are restored
+    expect(results).toEqual([
+      {
+        order: expect.objectContaining({
+          owner: ETH_FLOW_ORDER_RESPONSE.onchainUser,
+          sellToken: ETH_ADDRESS,
+          totalFee: expect.any(String),
+        }),
+      },
+      { error },
+    ])
+  })
+
+  test('Valid: Get orders by uids sends at most 128 uids per request', async () => {
+    const uids = Array.from({ length: 130 }, (_, i) => `0x${i}`)
+    fetchMock.mockResponse(JSON.stringify([{ order: ORDER_RESPONSE }]), { status: HTTP_STATUS_OK, headers: HEADERS })
+
+    const results = await orderBookApi.getOrdersByUids(uids)
+
+    expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init?.body as string))).toEqual([
+      uids.slice(0, 128),
+      uids.slice(128),
+    ])
+    expect(results).toHaveLength(2)
+  })
+
   test('Invalid: Get tx orders from an unexisting txHash', async () => {
     const errorBody = {
       errorType: 'NotFound',

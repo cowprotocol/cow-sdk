@@ -1,4 +1,4 @@
-import { Order, OrderParameters, OrderQuoteResponse } from './generated'
+import { Order, OrderParameters, OrderQuoteResponse, UID } from './generated'
 
 /**
  * An order with the total fee added.
@@ -6,6 +6,11 @@ import { Order, OrderParameters, OrderQuoteResponse } from './generated'
 export interface EnrichedOrder extends Order {
   totalFee: string
 }
+
+/**
+ * One item of the `getOrdersByUids` result: the order, or why the order book could not return it.
+ */
+export type OrderByUidResult = { order: EnrichedOrder } | { error: { uid: UID; description: string } }
 
 /**
  * The costs a Solana quote has already netted out of its amounts, in atoms of `token`.

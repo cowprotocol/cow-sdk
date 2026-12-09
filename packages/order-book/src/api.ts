@@ -27,8 +27,11 @@ import {
 } from './generated'
 import { DEFAULT_BACKOFF_OPTIONS, DEFAULT_LIMITER_OPTIONS, FetchParams, OrderBookApiError, request } from './request'
 import { transformOrder } from './transformOrder'
-import { EnrichedOrder, SolanaOrderCreation, SolanaQuoteResponse } from './types'
+import { EnrichedOrder, OrderByUidResult, SolanaOrderCreation, SolanaQuoteResponse } from './types'
 import { OrderCancellations } from './signingSchemes'
+
+/** The most UIDs the order book accepts in one `POST /api/v1/orders/by_uids` request. */
+const MAX_UIDS_PER_REQUEST = 128
 
 const PROD_BASE_URL = 'https://api.cow.fi'
 const STAGING_BASE_URL = 'https://barn.api.cow.fi'
@@ -300,6 +303,35 @@ export class OrderBookApi {
     return this.fetch<Order>({ path: `/api/v1/orders/${orderUid}`, method: 'GET' }, contextOverride).then((order) => {
       return transformOrder(order)
     })
+  }
+
+  /**
+   * Get several orders by their unique identifiers in as few requests as possible.
+   *
+   * The UIDs are sent in batches of 128, the order book's limit per request.
+   *
+   * **NOTE**: Orders the order book does not know are missing from the result, and the result
+   * is not in the order of `orderUids`.
+   * @param orderUids The unique identifiers of the orders.
+   * @param contextOverride Optional context override for this request.
+   * @returns For each order found, either `{ order }` or `{ error: { uid, description } }`.
+   */
+  getOrdersByUids(orderUids: UID[], contextOverride: PartialApiContext = {}): Promise<Array<OrderByUidResult>> {
+    const batches: UID[][] = []
+    for (let i = 0; i < orderUids.length; i += MAX_UIDS_PER_REQUEST) {
+      batches.push(orderUids.slice(i, i + MAX_UIDS_PER_REQUEST))
+    }
+
+    return Promise.all(
+      batches.map((batch) =>
+        this.fetch<Array<OrderByUidResult>>(
+          { path: '/api/v1/orders/by_uids', method: 'POST', body: batch },
+          contextOverride,
+        ),
+      ),
+    ).then((responses) =>
+      responses.flat().map((item) => ('order' in item ? { order: transformOrder(item.order) } : item)),
+    )
   }
 
   /**
