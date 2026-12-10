@@ -48,6 +48,9 @@ const { items: parts } = await api.getTwapPartOrders(
 
 Both methods return `QueryPage<T>` and accept optional `QueryOptions` (`offset`, `limit`, `direction`). Parent results include execution totals and indexed part counts; pass the returned `eventId` to fetch parts.
 
+Set `twapVariant` to `'dca'` for DCA plans or `'twap'` for regular TWAP orders.
+If you omit it, the page includes both variants.
+
 ## Core Components
 
 ### ConditionalOrderFactory
@@ -313,7 +316,6 @@ const adapter = new EthersV6Adapter({ provider, signer: wallet })
 // Create a conditional order factory
 const registry = {
   twap: TWAPOrderFactory,
-  dca: DCAOrderFactory, // WIP: not implemented
   // ... other order types
 }
 
@@ -357,21 +359,15 @@ const twapOrder = new TWAPOrder({
 })
 ```
 
-### DCA (Dollar Cost Averaging) — WIP
+### DCA (Dollar Cost Averaging)
 
-> `DCAOrder` is not implemented or exported yet.
-
-Regularly buy or sell assets at predetermined intervals:
+DCA uses the TWAP handler. Use `createDcaSalt()` to mark a TWAP order as DCA.
+If you register the order with the poller, use the same salt for both.
 
 ```typescript
-const dcaOrder = new DCAOrder({
-  handler: DCA_HANDLER,
-  sellToken: '0x...', // USDC
-  buyToken: '0x...', // ETH
-  sellAmount: '100000000', // $100 USDC
-  timeInterval: 86400, // Daily
-  numOfParts: 30, // For 30 days
-})
+import { createDcaSalt, Twap } from '@cowprotocol/sdk-composable'
+
+const dcaOrder = Twap.fromData(twapData, createDcaSalt())
 ```
 
 ### Stop-Loss Orders — WIP
