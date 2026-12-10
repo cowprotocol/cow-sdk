@@ -5,15 +5,9 @@ const DEFAULT_PAGE_OFFSET = 0
 const DEFAULT_QUERY_DIRECTION: QueryDirection = 'desc'
 
 export const TWAP_ORDERS_QUERY = `
-  query TwapOrders($resolvedOwner: String, $eventId: String, $chainId: Int!, $offset: Int! = ${DEFAULT_PAGE_OFFSET}, $limit: Int! = ${DEFAULT_PAGE_LIMIT}, $direction: String! = "${DEFAULT_QUERY_DIRECTION}", $updatedAtBlockGte: BigInt) {
+  query TwapOrders($where: programmaticOrderFilter!, $offset: Int! = ${DEFAULT_PAGE_OFFSET}, $limit: Int! = ${DEFAULT_PAGE_LIMIT}, $direction: String! = "${DEFAULT_QUERY_DIRECTION}") {
     twapOrders: programmaticOrders(
-      where: {
-        chainId: $chainId
-        eventId: $eventId
-        orderType: TWAP
-        resolvedOwner: $resolvedOwner
-        updatedAtBlock_gte: $updatedAtBlockGte
-      }
+      where: $where
       offset: $offset
       limit: $limit
       orderBy: "eventId"
@@ -23,6 +17,7 @@ export const TWAP_ORDERS_QUERY = `
         eventId
         chainId
         hash
+        salt
         txHash
         owner
         resolvedOwner

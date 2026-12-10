@@ -22,12 +22,7 @@ import type {
   TwapOrder,
   TwapPartOrder,
 } from './twap-types'
-import {
-  ProgrammaticOrderApiError,
-  type ProgrammaticOrderApiOptions,
-  type QueryOptions,
-  type QueryPage,
-} from './types'
+import { ProgrammaticOrderApiError, type ProgrammaticOrderApiOptions, type QueryOptions, type QueryPage } from './types'
 import { parseInput } from './validation'
 
 const DEFAULT_API_URL = 'https://programmatic-orders.cow.fi/'
@@ -90,7 +85,7 @@ export class ProgrammaticOrderApi {
       const { items } = await this.graphql.queryPage({
         query: TWAP_ORDERS_QUERY,
         page: 'twapOrders',
-        variables: { chainId, eventId, limit: 1 },
+        variables: { where: { chainId, eventId, orderType: 'TWAP' }, limit: 1 },
         itemSchema: TWAP_PARENT_SCHEMA,
       })
 
@@ -111,7 +106,7 @@ export class ProgrammaticOrderApi {
    * @throws {@link ProgrammaticOrderApiError} when the input is invalid or the request fails.
    */
   async getTwapOrders(params: GetTwapOrdersParams, options: QueryOptions = {}): Promise<QueryPage<TwapOrder>> {
-    const { chainId, resolvedOwner, updatedAtBlockGte } = parseInput(GET_TWAP_ORDERS_PARAMS_SCHEMA, params)
+    const { chainId, resolvedOwner, updatedAtBlockGte, twapVariant } = parseInput(GET_TWAP_ORDERS_PARAMS_SCHEMA, params)
     const { direction, limit, offset } = parseInput(QUERY_OPTIONS_SCHEMA, options)
 
     try {
@@ -119,12 +114,16 @@ export class ProgrammaticOrderApi {
         query: TWAP_ORDERS_QUERY,
         page: 'twapOrders',
         variables: {
-          resolvedOwner,
-          chainId,
+          where: {
+            chainId,
+            resolvedOwner,
+            orderType: 'TWAP',
+            ...(twapVariant === undefined ? {} : { twapVariant }),
+            ...(updatedAtBlockGte === undefined ? {} : { updatedAtBlock_gte: updatedAtBlockGte.toString() }),
+          },
           offset,
           limit,
           direction,
-          ...(updatedAtBlockGte === undefined ? {} : { updatedAtBlockGte: updatedAtBlockGte.toString() }),
         },
         itemSchema: TWAP_PARENT_SCHEMA,
       })

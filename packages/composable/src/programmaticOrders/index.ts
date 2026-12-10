@@ -1,5 +1,6 @@
 export { ProgrammaticOrderApi } from './ProgrammaticOrderApi'
 export type { DeployedCowShed, GetDeployedCowShedsParams } from './cow-shed'
+export { createDcaSalt } from './twap-variant'
 export { deriveTwapStatus } from './deriveTwapStatus'
 export { ProgrammaticOrderApiError } from './types'
 export type {
@@ -16,6 +17,7 @@ export type {
   GetTwapPartOrdersParams,
   TwapOrder,
   TwapStatus,
+  TwapVariant,
   TwapPartOrder,
   TwapPartOrderStatus,
   TwapSchedule,
