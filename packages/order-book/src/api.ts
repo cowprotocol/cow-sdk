@@ -321,12 +321,15 @@ export class OrderBookApi {
     for (let i = 0; i < orderUids.length; i += MAX_UIDS_PER_REQUEST) {
       batches.push(orderUids.slice(i, i + MAX_UIDS_PER_REQUEST))
     }
+    // One limiter for all batches: with `limiterOpts` in the override, each fetch would otherwise get its own
+    const rateLimiter = this.getRateLimiter(contextOverride)
 
     return Promise.all(
       batches.map((batch) =>
         this.fetch<Array<OrderByUidResult>>(
           { path: '/api/v1/orders/by_uids', method: 'POST', body: batch },
           contextOverride,
+          rateLimiter,
         ),
       ),
     ).then((responses) =>
@@ -546,17 +549,30 @@ export class OrderBookApi {
   }
 
   /**
+   * Get the rate limiter for a request: a new one when the override sets `limiterOpts`, else the instance's.
+   * @param contextOverride Optional context override for this request.
+   * @returns The rate limiter to use.
+   */
+  private getRateLimiter(contextOverride: PartialApiContext): RateLimiter {
+    return contextOverride.limiterOpts ? new RateLimiter(contextOverride.limiterOpts) : this.rateLimiter
+  }
+
+  /**
    * Make a request to the API.
    * @param params The parameters for the request.
    * @param contextOverride Optional context override for this request.
+   * @param rateLimiter The rate limiter to use, for requests that must share one.
    * @returns The response from the API.
    */
-  private fetch<T>(params: FetchParams, contextOverride: PartialApiContext = {}): Promise<T> {
+  private fetch<T>(
+    params: FetchParams,
+    contextOverride: PartialApiContext = {},
+    rateLimiter = this.getRateLimiter(contextOverride),
+  ): Promise<T> {
     const context = this.getContextWithOverride(contextOverride)
     const { chainId, backoffOpts: _backoffOpts, apiKey, bearerToken } = context
     const baseUrl = this.getApiBaseUrls(context)[chainId]
     const backoffOpts = _backoffOpts || DEFAULT_BACKOFF_OPTIONS
-    const rateLimiter = contextOverride.limiterOpts ? new RateLimiter(contextOverride.limiterOpts) : this.rateLimiter
     const additionalHeaders = {
       ...(bearerToken ? { Authorization: `Bearer ${bearerToken}` } : undefined),
       ...(apiKey ? { 'X-API-Key': apiKey } : undefined),

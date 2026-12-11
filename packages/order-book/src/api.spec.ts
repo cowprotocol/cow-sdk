@@ -1,4 +1,5 @@
 import fetchMock, { enableFetchMocks } from 'jest-fetch-mock'
+import { RateLimiter } from 'limiter'
 import { CowError } from '@cowprotocol/sdk-common'
 import { OrderBookApi } from './api'
 import { BuyTokenDestination, OrderKind, SellTokenSource, SigningScheme } from './generated'
@@ -298,6 +299,17 @@ describe('CoW Api', () => {
       uids.slice(128),
     ])
     expect(results).toHaveLength(2)
+  })
+
+  test('Valid: Get orders by uids throttles all batches with one limiter from limiterOpts', async () => {
+    const removeTokens = jest.spyOn(RateLimiter.prototype, 'removeTokens')
+    const uids = Array.from({ length: 129 }, (_, i) => `0x${i}`)
+    fetchMock.mockResponse(JSON.stringify([]), { status: HTTP_STATUS_OK, headers: HEADERS })
+
+    await orderBookApi.getOrdersByUids(uids, { limiterOpts: { tokensPerInterval: 100, interval: 'second' } })
+
+    expect(removeTokens).toHaveBeenCalledTimes(2)
+    expect(removeTokens.mock.contexts[0]).toBe(removeTokens.mock.contexts[1])
   })
 
   test('Invalid: Get tx orders from an unexisting txHash', async () => {
