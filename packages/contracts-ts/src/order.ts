@@ -81,12 +81,21 @@ export const ORDER_TYPE_HASH = '0xd5a25ba2e97094ad7d83dc28a6572da797d6b3e7fc6663
 export const CANCELLATIONS_TYPE_FIELDS = [{ name: 'orderUids', type: 'bytes[]' }]
 
 /**
+ * Inclusive upper bound of a uint32, matching the width of `validTo` in the order struct.
+ */
+const MAX_VALID_TO = 0xffffffff
+
+/**
  * Normalizes a timestamp value to a Unix timestamp.
  * @param time The timestamp value to normalize.
  * @return Unix timestamp or number of seconds since the Unix Epoch.
  */
 export function timestamp(t: Timestamp): number {
-  return typeof t === 'number' ? t : ~~(t.getTime() / 1000)
+  const seconds = typeof t === 'number' ? t : Math.floor(t.getTime() / 1000)
+  if (!Number.isInteger(seconds) || seconds < 0 || seconds > MAX_VALID_TO) {
+    throw new Error(`invalid order validTo ${seconds}, must be an integer between 0 and ${MAX_VALID_TO}`)
+  }
+  return seconds
 }
 
 /**
