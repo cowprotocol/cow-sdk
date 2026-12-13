@@ -189,10 +189,14 @@ export class BungeeApi {
         throw new BridgeProviderQuoteError(BridgeQuoteErrors.NO_ROUTES, response.result)
       }
 
+      // sort manual routes by output
+      // @todo do we give users the option to choose bw time and output and any other factors?
+      const sortedManualRoutes = sortManualRoutes(manualRoutes)
+
       // Ensure we have a valid route with details
-      const firstRoute = manualRoutes[0]
+      const firstRoute = sortedManualRoutes[0]
       if (!firstRoute?.routeDetails?.name) {
-        throw new BridgeProviderQuoteError(BridgeQuoteErrors.NO_ROUTES, { manualRoutes })
+        throw new BridgeProviderQuoteError(BridgeQuoteErrors.NO_ROUTES, { manualRoutes: sortedManualRoutes })
       }
 
       // validate bridge name
@@ -202,14 +206,6 @@ export class BungeeApi {
         throw new BridgeProviderQuoteError(BridgeQuoteErrors.INVALID_BRIDGE, { firstRoute })
       }
 
-      // sort manual routes by output
-      // @todo do we give users the option to choose bw time and output and any other factors?
-      const sortedManualRoutes = sortManualRoutes(manualRoutes)
-
-      if (!sortedManualRoutes[0]) {
-        throw new BridgeProviderQuoteError(BridgeQuoteErrors.NO_ROUTES, sortedManualRoutes)
-      }
-
       // refactor the response
       const bungeeQuote: BungeeQuote = {
         originChainId: response.result.originChainId,
@@ -217,7 +213,7 @@ export class BungeeApi {
         userAddress: response.result.userAddress,
         receiverAddress: response.result.receiverAddress,
         input: response.result.input,
-        route: sortedManualRoutes[0],
+        route: firstRoute,
         routeBridge: bridgeName,
         quoteTimestamp,
       }

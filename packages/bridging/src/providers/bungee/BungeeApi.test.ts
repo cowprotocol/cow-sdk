@@ -172,6 +172,148 @@ describe('BungeeApi', () => {
 
       await expect(api.getBungeeQuote(mockQuoteRequest)).rejects.toThrow(BridgeQuoteErrors.API_ERROR)
     })
+
+    it('should derive routeBridge from the winning route after sorting manualRoutes by output', async () => {
+      const [baseRoute] = mockQuoteResponse.result.manualRoutes
+      if (!baseRoute) throw new Error('Expected base manual route fixture')
+
+      const acrossRoute = {
+        ...baseRoute,
+        quoteId: 'across-lower-output',
+        output: {
+          ...baseRoute.output,
+          amount: '990000',
+          effectiveReceivedInUsd: 990,
+        },
+        routeDetails: {
+          ...baseRoute.routeDetails,
+          name: 'Across',
+        },
+      }
+      const cctpFastRoute = {
+        ...baseRoute,
+        quoteId: 'cctp-higher-output',
+        output: {
+          ...baseRoute.output,
+          amount: '995000',
+          effectiveReceivedInUsd: 995,
+        },
+        routeDetails: {
+          ...baseRoute.routeDetails,
+          name: 'Circle CCTP V2 Fast',
+        },
+      }
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            ...mockQuoteResponse,
+            result: {
+              ...mockQuoteResponse.result,
+              manualRoutes: [acrossRoute, cctpFastRoute],
+            },
+          }),
+      })
+
+      const quote = await api.getBungeeQuote(mockQuoteRequest)
+
+      expect(quote.route.quoteId).toBe('cctp-higher-output')
+      expect(quote.routeBridge).toBe(BungeeBridge.CircleCCTPV2Fast)
+    })
+
+    it('should set routeBridge to CircleCCTPV2Fast when sortManualRoutes prefers fast under threshold', async () => {
+      const [baseRoute] = mockQuoteResponse.result.manualRoutes
+      if (!baseRoute) throw new Error('Expected base manual route fixture')
+
+      const cctpStandardRoute = {
+        ...baseRoute,
+        quoteId: 'cctp-standard',
+        output: {
+          ...baseRoute.output,
+          amount: '995000',
+          effectiveReceivedInUsd: 995,
+        },
+        routeDetails: {
+          ...baseRoute.routeDetails,
+          name: 'Circle CCTP V2',
+        },
+      }
+      const cctpFastRoute = {
+        ...baseRoute,
+        quoteId: 'cctp-fast',
+        output: {
+          ...baseRoute.output,
+          amount: '994000',
+          effectiveReceivedInUsd: 994,
+        },
+        routeDetails: {
+          ...baseRoute.routeDetails,
+          name: 'Circle CCTP V2 Fast',
+        },
+      }
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            ...mockQuoteResponse,
+            result: {
+              ...mockQuoteResponse.result,
+              manualRoutes: [cctpStandardRoute, cctpFastRoute],
+            },
+          }),
+      })
+
+      const quote = await api.getBungeeQuote(mockQuoteRequest)
+
+      expect(quote.route.quoteId).toBe('cctp-fast')
+      expect(quote.routeBridge).toBe(BungeeBridge.CircleCCTPV2Fast)
+    })
+
+    it('should validate the winning route bridge after sorting and reject unsupported winners', async () => {
+      const [baseRoute] = mockQuoteResponse.result.manualRoutes
+      if (!baseRoute) throw new Error('Expected base manual route fixture')
+
+      const acrossRoute = {
+        ...baseRoute,
+        quoteId: 'across-lower',
+        output: {
+          ...baseRoute.output,
+          amount: '990000',
+        },
+        routeDetails: {
+          ...baseRoute.routeDetails,
+          name: 'Across',
+        },
+      }
+      const unknownRoute = {
+        ...baseRoute,
+        quoteId: 'unknown-higher',
+        output: {
+          ...baseRoute.output,
+          amount: '999000',
+        },
+        routeDetails: {
+          ...baseRoute.routeDetails,
+          name: 'Unsupported Bridge',
+        },
+      }
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            ...mockQuoteResponse,
+            result: {
+              ...mockQuoteResponse.result,
+              manualRoutes: [acrossRoute, unknownRoute],
+            },
+          }),
+      })
+
+      await expect(api.getBungeeQuote(mockQuoteRequest)).rejects.toThrow(BridgeQuoteErrors.INVALID_BRIDGE)
+    })
   })
 
   describe('getBungeeBuildTx', () => {
