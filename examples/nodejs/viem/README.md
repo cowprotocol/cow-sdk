@@ -52,20 +52,16 @@ Set `PRIVATE_KEY` in `src/presign.ts`, then:
 pnpm --filter example-nodejs-viem dev:presign
 ```
 
-## TWAP from an EOA
+## EOA TWAP example
 
-`src/twap.ts` creates a TWAP from a Safe. `src/twap-eoa.ts` creates one from a plain EOA: the
-order is owned by the EOA's CoW Shed (ComposableCoW variant, v2.1.0). There is no full deposit up
-front: a `pollFunds` pre-hook makes `ComposableCowPoller` fund each live part from the EOA. Anyone
-can trigger funding without a fill, leaving unspent WETH in the user's shed. The shed grants the
-Vault Relayer an unlimited WETH allowance. This example targets the production Sepolia
-order book and watch-tower.
+`src/twap-eoa.ts` creates a TWAP from a plain EOA. The EOA’s CoW Shed owns the order.
+Anyone can call `pollFunds` to move a live part’s WETH from the EOA into the shed, even if the part never fills.
+The example sends up to two Sepolia transactions. It approves the Poller if needed, then sets up the TWAP
+through the CoW Shed factory. The shed grants the Vault Relayer an unlimited WETH allowance.
 
-Set `PRIVATE_KEY` (0x-prefixed, test-only) and optionally `RPC_URL` in the environment or
-`examples/nodejs/viem/.env`. This broadcasts up to two Sepolia transactions: a Poller approval
-(only if needed) and the setup transaction through the CoW Shed factory. Fund the EOA with Sepolia
-ETH for gas and 0.02 Sepolia WETH before running. Run one schedule at a time because overlapping
-TWAPs share the same Poller allowance.
+Fund the EOA with Sepolia ETH for gas and 0.02 Sepolia WETH. Run one schedule at a time because TWAPs
+share the EOA’s Poller allowance. Set `PRIVATE_KEY` (0x-prefixed, test-only) and optionally `RPC_URL` in
+the environment or `examples/nodejs/viem/.env`, then run:
 
 ```
 pnpm --filter example-nodejs-viem dev:twap-eoa

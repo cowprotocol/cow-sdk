@@ -30,7 +30,7 @@ import {
 } from '@cowprotocol/sdk-cow-shed'
 
 // =================== Config ===================
-const RPC_URL = process.env.RPC_URL || 'https://0xrpc.io/sep'
+const RPC_URL = process.env.RPC_URL || 'https://sepolia.gateway.tenderly.co'
 const PRIVATE_KEY = process.env.PRIVATE_KEY || '' // the EOA's private key (0x...)
 const APP_CODE = 'CoWSdkNodeExampleViem'
 // ComposableCowPoller: pulls each part's sell amount from the EOA just in time.
@@ -65,6 +65,8 @@ const POLL_FUNDS_DAPP_ID = 'cow-swap://libs/hook-dapp-lib/twap/eoa-poll-funds'
  * To cancel later, through `executeOwnHooks`: call ComposableCoW.remove(twap.id) using
  * `twap.removeCalldata`, and optionally Poller.revokeFromShed using `poller.encodeRevokeFromShed(...)`.
  * Neither resets token allowances or withdraws unspent tokens.
+ *
+ * Note: the EOA must hold 0.02 Sepolia WETH and Sepolia ETH for gas.
  */
 async function main() {
   const chainId = SupportedChainId.SEPOLIA
@@ -115,6 +117,7 @@ async function main() {
     args: [eoa, POLLER_ADDRESS],
   })
   if (pollerAllowance < sellAmount) {
+    console.log('Approving the Poller...')
     const approveTxHash = await walletClient.writeContract({
       address: sellToken,
       abi: erc20Abi,
@@ -150,6 +153,7 @@ async function main() {
     },
   )
   // Solvers learn the pollFunds hook from this document, so it must be uploaded.
+  console.log('Uploading app-data...')
   await orderBookApi.uploadAppData(appDataKeccak256, fullAppData)
   console.log('Uploaded app-data:', appDataKeccak256)
 
@@ -213,6 +217,7 @@ async function main() {
 
   // `executeOwnHooks` on the factory deploys the shed if needed, then runs the calls from it.
   const setupTx = cowShedSdk.encodeExecuteOwnHooks({ calls, chainId })
+  console.log('Sending setup transaction...')
   const setupTxHash = await walletClient.sendTransaction({
     to: setupTx.to as `0x${string}`,
     data: setupTx.data as `0x${string}`,
