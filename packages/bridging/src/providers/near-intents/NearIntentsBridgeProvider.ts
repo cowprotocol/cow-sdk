@@ -222,8 +222,8 @@ export class NearIntentsBridgeProvider implements ReceiverAccountBridgeProvider<
       fees: {
         // Denominated in the sell currency, i.e. the same value as
         // `costs.bridgingFee.amountInSellCurrency`. This is the SDK's own cross-provider convention
-        // (PROVIDER_README.md, plus the Bungee and Across providers), not something 1Click dictates.
-        // Like Bungee's `routeFee` this is the fee only, and excludes execution spread.
+        // (see PROVIDER_README.md), not something 1Click dictates.
+        // This is the fee only, and excludes execution spread.
         bridgeFee: feeAmountInSellCurrency,
         destinationGasFee: BigInt(0),
       },
@@ -232,14 +232,13 @@ export class NearIntentsBridgeProvider implements ReceiverAccountBridgeProvider<
           // `amountOut` arrives already net of both fees, so the pre-fee buy amount has to add them
           // back. Keeping `beforeFee.buyAmount` at `amountOut` makes consumers that render
           // "expected to receive" as `beforeFee - bridgingFee` subtract the fee a second time, which
-          // can push it below `afterSlippage`. Bungee can hold both equal because its `routeFee` is
-          // taken in the source token; 1Click's `withdrawFee` comes out of the destination token.
+          // can push it below `afterSlippage`. 1Click's `withdrawFee` comes out of the destination token.
           sellAmount,
           buyAmount: buyAmount + feeAmountInBuyCurrency,
         },
         afterFee: {
           // The sell amount does not change: the user deposits the full `amountIn` and the fees are
-          // reported as costs, matching the Bungee and Across providers.
+          // reported as costs, as PROVIDER_README.md describes.
           sellAmount,
           buyAmount,
         },

@@ -1,513 +1,166 @@
-import { cowAppDataLatestScheme as latestAppData } from '@cowprotocol/sdk-app-data'
-import { BridgeStatus, QuoteBridgeRequest } from '../../types'
-import { BungeeApi } from './BungeeApi'
-import {
-  BUNGEE_HOOK_DAPP_ID,
-  BUNGEE_SUPPORTED_NETWORKS,
-  BungeeBridgeProvider,
-  BungeeBridgeProviderOptions,
-  BungeeQuoteResult,
-} from './BungeeBridgeProvider'
-import { BungeeBridge, BungeeBridgeName, BungeeBuildTx, BungeeEvent, BungeeEventStatus, BungeeQuote } from './types'
-import { SupportedChainId, TargetChainId } from '@cowprotocol/sdk-config'
-import { OrderKind } from '@cowprotocol/sdk-order-book'
-import { createAdapters } from '../../../tests/setup'
-import { setGlobalAdapter } from '@cowprotocol/sdk-common'
-import {
-  COW_SHED_PROXY_CREATION_GAS,
-  DEFAULT_EXTRA_GAS_FOR_HOOK_ESTIMATION,
-  DEFAULT_EXTRA_GAS_PROXY_CREATION,
-  DEFAULT_GAS_COST_FOR_HOOK_ESTIMATION,
-} from '../../const'
-import stringify from 'json-stable-stringify'
+import { EnrichedOrder } from '@cowprotocol/sdk-order-book'
+import { SupportedChainId } from '@cowprotocol/sdk-config'
 
-// Mock BungeeApi
-jest.mock('./BungeeApi')
+import { BridgeQuoteErrors } from '../../errors'
+import { BridgeStatus } from '../../types'
+import { findBridgeProviderFromHook } from '../../BridgingSdk/findBridgeProviderFromHook'
+import { BUNGEE_HOOK_DAPP_ID, BungeeBridgeProvider } from './BungeeBridgeProvider'
+import { BungeeBridgeName, BungeeEvent, BungeeEventStatus } from './types'
 
-class BungeeBridgeProviderTest extends BungeeBridgeProvider {
-  constructor(options: BungeeBridgeProviderOptions) {
-    super(options)
-  }
+const mockFetch = jest.fn()
+global.fetch = mockFetch
 
-  // Re-expose the API for testing
-  public getApi() {
-    return this.api
-  }
+const ORDER_UID =
+  '0xb04924109fd43cb7d9b1f2d2db51bffba1f08149c21914e59514af29808979a25b0abe214ab7875562adee331deff0fe1912fe4269bad469'
+const order = { uid: ORDER_UID } as EnrichedOrder
 
-  // Allow to set the API for testing
-  public setApi(api: BungeeApi) {
-    this.api = api
-  }
+const event: BungeeEvent = {
+  identifier: '123',
+  srcTransactionHash: '0xdeposit',
+  bridgeName: BungeeBridgeName.ACROSS,
+  fromChainId: 1,
+  gasUsed: '100000',
+  isCowswapTrade: true,
+  isSocketTx: true,
+  metadata: '',
+  orderId: ORDER_UID,
+  recipient: '0x789',
+  sender: '0x123',
+  socketContractVersion: '1.0.0',
+  srcAmount: '1000000000000000000',
+  srcBlockHash: '0x123',
+  srcBlockNumber: 12345678,
+  srcBlockTimeStamp: 1234567890,
+  srcTokenAddress: '0xsrc',
+  srcTokenDecimals: 18,
+  srcTokenLogoURI: '',
+  srcTokenName: 'Token 1',
+  srcTokenSymbol: 'TOKEN1',
+  to: '0x123',
+  toChainId: 137,
+  destTransactionHash: '0xfill',
+  destAmount: '1000000',
+  destBlockHash: '0x456',
+  destBlockNumber: 12345678,
+  destBlockTimeStamp: 1234567890,
+  destTokenAddress: '0xdest',
+  destTokenDecimals: 6,
+  destTokenLogoURI: '',
+  destTokenName: 'Token 2',
+  destTokenSymbol: 'TOKEN2',
+  srcTxStatus: BungeeEventStatus.COMPLETED,
+  destTxStatus: BungeeEventStatus.COMPLETED,
 }
 
-const adapters = createAdapters()
-const adapterNames = Object.keys(adapters) as Array<keyof typeof adapters>
+function mockJsonResponse(json: unknown, status = 200): void {
+  mockFetch.mockResolvedValueOnce({
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => json,
+    text: async () => JSON.stringify(json),
+  })
+}
 
-const mockGetCode = jest.fn()
+describe('BungeeBridgeProvider (read-only)', () => {
+  let provider: BungeeBridgeProvider
 
-adapterNames.forEach((adapterName) => {
-  describe(`BungeeBridgeProvider for ${adapterName}`, () => {
-    let provider: BungeeBridgeProviderTest
+  beforeEach(() => {
+    mockFetch.mockReset()
+    provider = new BungeeBridgeProvider()
+  })
 
-    beforeEach(() => {
-      const adapter = adapters[adapterName]
+  it('never offers a route', async () => {
+    expect(await provider.getNetworks()).toEqual([])
+    expect(await provider.getBuyTokens()).toEqual({ tokens: [], isRouteAvailable: false })
+    expect(await provider.getIntermediateTokens()).toEqual([])
+    await expect(provider.getQuote()).rejects.toThrow(BridgeQuoteErrors.NO_ROUTES)
+    expect(mockFetch).not.toHaveBeenCalled()
+  })
 
-      adapter.getCode = mockGetCode
-
-      setGlobalAdapter(adapter)
-
-      const options = {
-        apiOptions: {},
-      }
-      provider = new BungeeBridgeProviderTest(options)
+  it('is found from the bridging hook of a past Bungee order', () => {
+    const fullAppData = JSON.stringify({
+      version: '1.4.0',
+      metadata: { hooks: { post: [{ target: '0x1', callData: '0x', gasLimit: '1', dappId: BUNGEE_HOOK_DAPP_ID }] } },
     })
 
-    afterEach(() => {
-      jest.clearAllMocks()
-    })
+    expect(findBridgeProviderFromHook(fullAppData, [provider])).toBe(provider)
+  })
 
-    describe('getNetworks', () => {
-      it('should return supported networks', async () => {
-        const networks = await provider.getNetworks()
+  describe('getBridgingParams', () => {
+    it('maps the Bungee event of the order to bridging params and status', async () => {
+      mockJsonResponse({ success: true, result: [event] })
 
-        expect(networks.length).toBeGreaterThan(0)
-        expect(networks).toEqual(BUNGEE_SUPPORTED_NETWORKS)
-      })
-    })
+      const result = await provider.getBridgingParams(SupportedChainId.MAINNET, order, '0xsettlement')
 
-    describe('getBuyTokens', () => {
-      let mockBungeeApi: BungeeApi
-
-      beforeEach(() => {
-        mockBungeeApi = new BungeeApi()
-        // Mock the getBuyTokens method
-        jest.spyOn(mockBungeeApi, 'getBuyTokens').mockImplementation(async (params) => {
-          if (params.buyChainId === (12345 as TargetChainId)) {
-            return []
-          } else if (params.buyChainId === (137 as TargetChainId)) {
-            return [
-              {
-                chainId: SupportedChainId.POLYGON,
-                address: '0x123',
-                decimals: 18,
-                name: 'Test Token',
-                symbol: 'TEST',
-                logoUrl: 'https://example.com/logo.png',
-              },
-            ]
-          }
-          return []
-        })
-        provider.setApi(mockBungeeApi)
-      })
-
-      it('should return empty array for unsupported chain', async () => {
-        const result = await provider.getBuyTokens({ buyChainId: 12345 as TargetChainId })
-
-        expect(result.tokens).toEqual([])
-        expect(result.isRouteAvailable).toEqual(false)
-
-        expect(mockBungeeApi.getBuyTokens).toHaveBeenCalledWith({ buyChainId: 12345 as TargetChainId })
-        expect(mockBungeeApi.getBuyTokens).toHaveBeenCalledTimes(1)
-      })
-
-      it('should return tokens for supported chain', async () => {
-        const result = await provider.getBuyTokens({
-          sellChainId: SupportedChainId.MAINNET,
-          buyChainId: SupportedChainId.POLYGON,
-        })
-
-        expect(result.tokens.length).toBeGreaterThan(0)
-        expect(result.tokens).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({
-              chainId: SupportedChainId.POLYGON,
-              address: expect.any(String),
-              decimals: expect.any(Number),
-            }),
-          ]),
-        )
-        expect(result.isRouteAvailable).toEqual(true)
-        expect(mockBungeeApi.getBuyTokens).toHaveBeenCalledWith({
-          buyChainId: SupportedChainId.POLYGON,
-          sellChainId: SupportedChainId.MAINNET,
-        })
-        expect(mockBungeeApi.getBuyTokens).toHaveBeenCalledTimes(1)
-      })
-    })
-
-    describe('getQuote', () => {
-      const mockBungeeQuote: BungeeQuote = {
-        originChainId: 1,
-        destinationChainId: 137,
-        userAddress: '0x123',
-        receiverAddress: '0x789',
-        input: {
-          token: {
-            chainId: 1,
-            address: '0x123',
-            name: 'Token 1',
-            symbol: 'TOKEN1',
-            decimals: 18,
-            logoURI: '',
-            icon: '',
-          },
-          amount: '1000000000000000000',
-          priceInUsd: 1,
-          valueInUsd: 1,
-        },
-        route: {
-          affiliateFee: null,
-          quoteId: '123',
-          quoteExpiry: 1234567890,
-          output: {
-            token: {
-              chainId: 137,
-              address: '0x456',
-              name: 'Token 2',
-              symbol: 'TOKEN2',
-              decimals: 6,
-              logoURI: '',
-              icon: '',
-            },
-            amount: '1000000',
-            priceInUsd: 1,
-            valueInUsd: 1,
-            minAmountOut: '999900',
-            effectiveReceivedInUsd: 1,
-          },
-          approvalData: {
-            spenderAddress: '0x123',
-            amount: '1000000000000000000',
-            tokenAddress: '0x123',
-            userAddress: '0x123',
-          },
-          gasFee: {
-            gasToken: {
-              chainId: 1,
-              address: '0x123',
-              symbol: 'ETH',
-              name: 'Ethereum',
-              decimals: 18,
-              icon: '',
-              logoURI: '',
-              chainAgnosticId: null,
-            },
-            gasLimit: '100000',
-            gasPrice: '1000000000',
-            estimatedFee: '50000',
-            feeInUsd: 1,
-          },
-          slippage: 0,
-          estimatedTime: 300,
-          routeDetails: {
-            name: 'across',
-            logoURI: '',
-            routeFee: {
-              token: {
-                chainId: 1,
-                address: '0x123',
-                name: 'Token 1',
-                symbol: 'TOKEN1',
-                decimals: 18,
-                logoURI: '',
-                icon: '',
-              },
-              amount: '5000000000000000',
-              feeInUsd: 1,
-              priceInUsd: 1,
-            },
-            dexDetails: null,
-          },
-          refuel: null,
-        },
-        routeBridge: BungeeBridge.Across,
-        quoteTimestamp: 1234567890,
-      }
-
-      const mockBuildTx: BungeeBuildTx = {
-        approvalData: {
-          spenderAddress: '0x123',
-          amount: '1000000000000000000',
-          tokenAddress: '0x123',
-          userAddress: '0x123',
-        },
-        txData: {
-          data: '0x',
-          to: '0x123',
-          chainId: 1,
-          value: '0',
-        },
-        userOp: '',
-      }
-
-      beforeEach(() => {
-        const mockBungeeApi = new BungeeApi()
-        jest.spyOn(mockBungeeApi, 'getBungeeQuoteWithBuildTx').mockResolvedValue({
-          bungeeQuote: mockBungeeQuote,
-          buildTx: mockBuildTx,
-        })
-        jest.spyOn(mockBungeeApi, 'verifyBungeeBuildTx').mockResolvedValue(true)
-        provider.setApi(mockBungeeApi)
-      })
-
-      it('should return quote with bungee quote data', async () => {
-        const request: QuoteBridgeRequest = {
-          kind: OrderKind.SELL,
-          sellTokenAddress: '0x123',
-          sellTokenChainId: SupportedChainId.MAINNET,
-          buyTokenChainId: SupportedChainId.POLYGON,
-          amount: 1000000000000000000n,
-          receiver: '0x789',
-          account: '0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef', // need to find cowshed account address
-          sellTokenDecimals: 18,
-          buyTokenAddress: '0x456',
-          buyTokenDecimals: 6,
-          appCode: '0x123',
-          signer: '0xa43ccc40ff785560dab6cb0f13b399d050073e8a54114621362f69444e1421ca',
-        }
-
-        const quote = await provider.getQuote(request)
-
-        const expectedQuote: BungeeQuoteResult = {
-          isSell: true,
-          quoteBody: stringify(mockBungeeQuote),
-          amountsAndCosts: {
-            beforeFee: { sellAmount: 1000000000000000000n, buyAmount: 1000000n },
-            afterFee: { sellAmount: 1000000000000000000n, buyAmount: 1000000n },
-            afterSlippage: { sellAmount: 1000000000000000000n, buyAmount: 1000000n },
-            costs: {
-              bridgingFee: {
-                feeBps: 50,
-                amountInSellCurrency: 5000000000000000n,
-                // feeBuyToken = feeSellToken * (buyAmountAfterFee / (sellAmount - feeSellToken))
-                //            = 5000000000000000 * (1000000 / (1000000000000000000 - 5000000000000000)) = 5025
-                amountInBuyCurrency: 5025n,
-              },
-            },
-            slippageBps: 0,
-          },
-          quoteTimestamp: 1234567890,
-          expectedFillTimeSeconds: 300,
-          id: '123',
-          fees: {
-            bridgeFee: 5000000000000000n,
-            destinationGasFee: 0n,
-          },
-          limits: {
-            minDeposit: 0n,
-            maxDeposit: 0n,
-          },
-          bungeeQuote: mockBungeeQuote,
-          buildTx: mockBuildTx,
-        }
-
-        expect(quote).toEqual(expectedQuote)
-      })
-    })
-
-    describe('info', () => {
-      it('should return provider info', () => {
-        expect(provider.info).toEqual({
-          dappId: BUNGEE_HOOK_DAPP_ID,
-          name: 'Bungee',
-          type: 'HookBridgeProvider',
-          logoUrl: expect.stringContaining('bungee-logo.png'),
-          website: 'https://www.bungee.exchange',
-        })
-      })
-    })
-
-    describe('decodeBridgeHook', () => {
-      it('should throw error as not implemented', async () => {
-        await expect(provider.decodeBridgeHook({} as unknown as latestAppData.CoWHook)).rejects.toThrowError(
-          'Not implemented',
-        )
-      })
-    })
-
-    describe('getExplorerUrl', () => {
-      it('should return explorer url', () => {
-        expect(provider.getExplorerUrl('123')).toEqual('https://socketscan.io/tx/123')
-      })
-    })
-
-    describe('getStatus', () => {
-      const mockEvents: BungeeEvent[] = [
-        {
-          identifier: '123',
-          srcTransactionHash: '0x123',
-          bridgeName: BungeeBridgeName.ACROSS,
-          fromChainId: 1,
-          gasUsed: '100000',
-          isCowswapTrade: true,
-          isSocketTx: true,
-          metadata: '',
-          orderId: '123',
+      expect(mockFetch).toHaveBeenCalledWith(
+        `https://microservices.socket.tech/loki/order?orderId=${ORDER_UID}`,
+        expect.anything(),
+      )
+      expect(result).toEqual({
+        params: {
+          inputTokenAddress: '0xsrc',
+          outputTokenAddress: '0xdest',
+          inputAmount: BigInt('1000000000000000000'),
+          outputAmount: BigInt('1000000'),
+          owner: '0x123',
+          quoteTimestamp: null,
+          fillDeadline: null,
           recipient: '0x789',
-          sender: '0x123',
-          socketContractVersion: '1.0.0',
-          srcAmount: '1000000000000000000',
-          srcBlockHash: '0x123',
-          srcBlockNumber: 12345678,
-          srcBlockTimeStamp: 1234567890,
-          srcTokenAddress: '0x123',
-          srcTokenDecimals: 18,
-          srcTokenLogoURI: '',
-          srcTokenName: 'Token 1',
-          srcTokenSymbol: 'TOKEN1',
-          to: '0x123',
-          toChainId: 137,
-          destTransactionHash: '0x456',
-          destAmount: '1000000',
-          destBlockHash: '0x456',
-          destBlockNumber: 12345678,
-          destBlockTimeStamp: 1234567890,
-          destTokenAddress: '0x456',
-          destTokenDecimals: 6,
-          destTokenLogoURI: '',
-          destTokenName: 'Token 2',
-          destTokenSymbol: 'TOKEN2',
-          srcTxStatus: BungeeEventStatus.COMPLETED,
-          destTxStatus: BungeeEventStatus.COMPLETED,
+          sourceChainId: 1,
+          destinationChainId: 137,
+          bridgingId: ORDER_UID,
         },
-      ]
-
-      beforeEach(() => {
-        const mockBungeeApi = new BungeeApi()
-        jest.spyOn(mockBungeeApi, 'getEvents').mockResolvedValue(mockEvents)
-        provider.setApi(mockBungeeApi)
-      })
-
-      it('should return executed status when both transactions are completed', async () => {
-        const status = await provider.getStatus('123')
-
-        expect(status).toEqual({
-          status: BridgeStatus.EXECUTED,
-          depositTxHash: '0x123',
-          fillTxHash: '0x456',
-        })
-      })
-
-      it('should return unknown status when no events are found', async () => {
-        const mockBungeeApi = new BungeeApi()
-        jest.spyOn(mockBungeeApi, 'getEvents').mockResolvedValue([])
-        provider.setApi(mockBungeeApi)
-
-        const status = await provider.getStatus('123')
-
-        expect(status).toEqual({
-          status: BridgeStatus.UNKNOWN,
-        })
+        status: { status: BridgeStatus.EXECUTED, depositTxHash: '0xdeposit', fillTxHash: '0xfill' },
       })
     })
 
-    describe('getCancelBridgingTx', () => {
-      it('should throw error as not implemented', async () => {
-        await expect(provider.getCancelBridgingTx('123')).rejects.toThrowError('Not implemented')
-      })
+    it('returns null when Bungee has no event for the order', async () => {
+      mockJsonResponse({ success: true, result: [] })
+
+      expect(await provider.getBridgingParams(SupportedChainId.MAINNET, order, '0xsettlement')).toBeNull()
     })
 
-    describe('getRefundBridgingTx', () => {
-      it('should throw error as not implemented', async () => {
-        await expect(provider.getRefundBridgingTx('123')).rejects.toThrowError('Not implemented')
-      })
+    it('uses a custom events API base URL', async () => {
+      mockJsonResponse({ success: true, result: [] })
+
+      await new BungeeBridgeProvider({ apiOptions: { eventsApiBaseUrl: 'https://proxy.test/loki' } }).getBridgingParams(
+        SupportedChainId.MAINNET,
+        order,
+        '0xsettlement',
+      )
+
+      expect(mockFetch).toHaveBeenCalledWith(`https://proxy.test/loki/order?orderId=${ORDER_UID}`, expect.anything())
+    })
+  })
+
+  describe('getStatus', () => {
+    it('returns UNKNOWN when there are no events', async () => {
+      mockJsonResponse({ success: true, result: [] })
+
+      expect(await provider.getStatus(ORDER_UID)).toEqual({ status: BridgeStatus.UNKNOWN })
     })
 
-    describe('getGasLimitEstimationForHook', () => {
-      it('should return default gas limit estimation for non-Mainnet to Gnosis', async () => {
-        mockGetCode.mockResolvedValue('0x1234567890')
+    it('asks Across whether a pending Across fill expired', async () => {
+      mockJsonResponse({ success: true, result: [{ ...event, destTxStatus: BungeeEventStatus.PENDING }] })
+      mockJsonResponse({ status: 'expired', originChainId: '1', depositId: '1' })
 
-        const request: QuoteBridgeRequest = {
-          kind: OrderKind.SELL,
-          sellTokenAddress: '0x123',
-          sellTokenChainId: SupportedChainId.MAINNET,
-          buyTokenChainId: SupportedChainId.POLYGON,
-          amount: 1000000000000000000n,
-          receiver: '0x789',
-          account: '0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef', // need to find cowshed account address
-          sellTokenDecimals: 18,
-          buyTokenAddress: '0x456',
-          buyTokenDecimals: 6,
-          appCode: '0x123',
-          signer: '0xa43ccc40ff785560dab6cb0f13b399d050073e8a54114621362f69444e1421ca',
-        }
+      expect(await provider.getStatus(ORDER_UID)).toEqual({ status: BridgeStatus.EXPIRED, depositTxHash: '0xdeposit' })
+      expect(mockFetch).toHaveBeenLastCalledWith(
+        'https://app.across.to/api/deposit/status?depositTxHash=0xdeposit',
+        expect.anything(),
+      )
+    })
 
-        const gasLimit = await provider.getGasLimitEstimationForHook(request)
+    it('throws API_ERROR on a failed request', async () => {
+      mockJsonResponse({ error: 'down' }, 500)
 
-        expect(gasLimit).toEqual(DEFAULT_GAS_COST_FOR_HOOK_ESTIMATION)
-      })
+      await expect(provider.getStatus(ORDER_UID)).rejects.toThrow(BridgeQuoteErrors.API_ERROR)
+    })
 
-      it('should return default gas limit estimation for Mainnet to Polygon and deploy proxy account', async () => {
-        mockGetCode.mockResolvedValue(undefined)
+    it('throws INVALID_API_JSON_RESPONSE on an unexpected payload', async () => {
+      mockJsonResponse({ success: true, result: [{ foo: 'bar' }] })
 
-        const request: QuoteBridgeRequest = {
-          kind: OrderKind.SELL,
-          sellTokenAddress: '0x123',
-          sellTokenChainId: SupportedChainId.MAINNET,
-          buyTokenChainId: SupportedChainId.POLYGON,
-          amount: 1000000000000000000n,
-          receiver: '0x789',
-          account: '0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef', // need to find cowshed account address
-          sellTokenDecimals: 18,
-          buyTokenAddress: '0x456',
-          buyTokenDecimals: 6,
-          appCode: '0x123',
-          signer: '0xa43ccc40ff785560dab6cb0f13b399d050073e8a54114621362f69444e1421ca',
-        }
-
-        const gasLimit = await provider.getGasLimitEstimationForHook(request)
-
-        expect(gasLimit).toEqual(DEFAULT_GAS_COST_FOR_HOOK_ESTIMATION + COW_SHED_PROXY_CREATION_GAS)
-      })
-
-      it('should return default gas limit estimation for Mainnet to Gnosis', async () => {
-        mockGetCode.mockResolvedValue('0x1234567890')
-
-        const request: QuoteBridgeRequest = {
-          kind: OrderKind.SELL,
-          sellTokenAddress: '0x123',
-          sellTokenChainId: SupportedChainId.MAINNET,
-          buyTokenChainId: SupportedChainId.GNOSIS_CHAIN,
-          amount: 1000000000000000000n,
-          receiver: '0x789',
-          account: '0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef', // need to find cowshed account address
-          sellTokenDecimals: 18,
-          buyTokenAddress: '0x456',
-          buyTokenDecimals: 6,
-          appCode: '0x123',
-          signer: '0xa43ccc40ff785560dab6cb0f13b399d050073e8a54114621362f69444e1421ca',
-        }
-
-        const gasLimit = await provider.getGasLimitEstimationForHook(request)
-
-        expect(gasLimit).toEqual(DEFAULT_GAS_COST_FOR_HOOK_ESTIMATION + DEFAULT_EXTRA_GAS_FOR_HOOK_ESTIMATION)
-      })
-
-      it('should return default gas limit estimation for Mainnet to Gnosis and deploy proxy account', async () => {
-        mockGetCode.mockResolvedValue('0x')
-
-        const request: QuoteBridgeRequest = {
-          kind: OrderKind.SELL,
-          sellTokenAddress: '0x123',
-          sellTokenChainId: SupportedChainId.MAINNET,
-          buyTokenChainId: SupportedChainId.GNOSIS_CHAIN,
-          amount: 1000000000000000000n,
-          receiver: '0x789',
-          account: '0xdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef', // need to find cowshed account address
-          sellTokenDecimals: 18,
-          buyTokenAddress: '0x456',
-          buyTokenDecimals: 6,
-          appCode: '0x123',
-          signer: '0xa43ccc40ff785560dab6cb0f13b399d050073e8a54114621362f69444e1421ca',
-        }
-
-        const gasLimit = await provider.getGasLimitEstimationForHook(request)
-
-        expect(gasLimit).toEqual(
-          DEFAULT_GAS_COST_FOR_HOOK_ESTIMATION + COW_SHED_PROXY_CREATION_GAS + DEFAULT_EXTRA_GAS_PROXY_CREATION,
-        )
-      })
+      await expect(provider.getStatus(ORDER_UID)).rejects.toThrow(BridgeQuoteErrors.INVALID_API_JSON_RESPONSE)
     })
   })
 })
