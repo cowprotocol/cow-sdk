@@ -32,3 +32,6 @@ packages/app-data/schemas/
 
 # Local security reports
 /reports/
+
+# Example secrets
+/examples/nodejs/viem/.env

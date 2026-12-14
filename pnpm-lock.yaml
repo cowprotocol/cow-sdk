@@ -138,6 +138,9 @@ importers:
       '@cowprotocol/sdk-composable':
         specifier: workspace:*
         version: link:../../../packages/composable
+      '@cowprotocol/sdk-cow-shed':
+        specifier: workspace:*
+        version: link:../../../packages/cow-shed
       '@cowprotocol/sdk-viem-adapter':
         specifier: workspace:*
         version: link:../../../packages/providers/viem-adapter

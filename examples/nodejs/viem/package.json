@@ -8,6 +8,7 @@
     "start": "node dist/index.js",
     "dev": "node --loader ts-node/esm src/index.ts",
     "dev:twap": "node --loader ts-node/esm src/twap.ts",
+    "dev:twap-eoa": "node --loader ts-node/esm src/twap-eoa.ts",
     "dev:signerless": "node --loader ts-node/esm src/signerless.ts",
     "dev:presign": "node --loader ts-node/esm src/presign.ts"
   },
@@ -16,6 +17,7 @@
     "viem": "^2.28.4",
     "@cowprotocol/cow-sdk": "workspace:*",
     "@cowprotocol/sdk-composable": "workspace:*",
+    "@cowprotocol/sdk-cow-shed": "workspace:*",
     "@cowprotocol/sdk-viem-adapter": "workspace:*",
     "@safe-global/protocol-kit": "^7.2.0",
     "@safe-global/api-kit": "^4.2.0",
