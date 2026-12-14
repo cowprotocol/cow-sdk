@@ -36,6 +36,8 @@ const APP_CODE = 'CoWSdkNodeExampleViem'
 // ComposableCowPoller: pulls each part's sell amount from the EOA just in time.
 // Same address on every chain it is deployed on.
 const POLLER_ADDRESS = '0xd8088f0d57dB91AC6404FB3a9723A890100a6bB3'
+// CoW Swap and Explorer use this ID to recognize the "TWAP funding" hook.
+const POLL_FUNDS_DAPP_ID = 'cow-swap://libs/hook-dapp-lib/twap/eoa-poll-funds'
 // ===============================================================
 
 /**
@@ -104,6 +106,8 @@ async function main() {
 
   // 1. The Poller pulls each part from the EOA, so it needs an allowance for the total sell amount.
   //    Tokens with EIP-2612 permit can instead add the permit call first in the shed calls below.
+  //    For USDT-style tokens, if 0 < pollerAllowance < sellAmount, first send approve(POLLER_ADDRESS, 0)
+  //    from the EOA and wait for it to succeed.
   const pollerAllowance = await publicClient.readContract({
     address: sellToken,
     abi: erc20Abi,
@@ -133,7 +137,14 @@ async function main() {
     {
       metadata: {
         hooks: {
-          pre: [{ target: POLLER_ADDRESS, callData: poller.encodePollFunds(scheduleId), gasLimit: '350000' }],
+          pre: [
+            {
+              target: POLLER_ADDRESS,
+              callData: poller.encodePollFunds(scheduleId),
+              gasLimit: '350000',
+              dappId: POLL_FUNDS_DAPP_ID,
+            },
+          ],
         },
       },
     },
@@ -177,6 +188,8 @@ async function main() {
       // The settlement pulls each part's sell amount from the shed after pollFunds moved it there.
       // The shed grants the Vault Relayer an unlimited WETH allowance, as in CoW Swap.
       // A new exact approval could overwrite allowance needed by another order.
+      // For USDT-style tokens, if the shed already has a nonzero allowance for the Vault Relayer,
+      // insert approve(relayer, 0) immediately before this approval in the same batch.
       target: sellToken,
       value: 0n,
       callData: encodeFunctionData({
