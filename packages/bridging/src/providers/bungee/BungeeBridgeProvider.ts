@@ -2,12 +2,14 @@ import { EnrichedOrder } from '@cowprotocol/sdk-order-book'
 import { ChainId, ChainInfo, EvmCall, TokenInfo } from '@cowprotocol/sdk-config'
 
 import {
-  BridgeProvider,
+  BridgeDeposit,
+  BridgeHook,
   BridgeProviderInfo,
   BridgeQuoteResult,
   BridgeStatusResult,
   BridgingDepositParams,
   GetProviderBuyTokens,
+  HookBridgeProvider,
 } from '../../types'
 import { HOOK_DAPP_BRIDGE_PROVIDER_PREFIX, RAW_PROVIDERS_FILES_PATH } from '../../const'
 import { BridgeProviderError, BridgeProviderQuoteError, BridgeQuoteErrors } from '../../errors'
@@ -32,8 +34,8 @@ const providerType = 'HookBridgeProvider' as const
  * Read-only provider for orders that were already bridged through Bungee.
  *
  * Bungee no longer serves quotes for CoW, so this provider never offers a route: it returns no networks, tokens or
- * intermediate tokens, and `getQuote` throws `NO_ROUTES`. It only resolves the bridging params and status of
- * past orders, from Bungee's events API (and Across's status API for Across routes).
+ * intermediate tokens, and every quote and hook method throws `NO_ROUTES`. It only resolves the bridging params and
+ * status of past orders, from Bungee's events API (and Across's status API for Across routes).
  *
  * Bungee's events API only keeps about 6 months of history: older orders come back with no events, so
  * `getBridgingParams` returns null and `getStatus` returns UNKNOWN for them.
@@ -41,7 +43,7 @@ const providerType = 'HookBridgeProvider' as const
  * TODO(2027-06): the last Bungee orders were placed on 2026-12-14, so this provider can be removed completely
  * once they age out of that window (mid-June 2027).
  */
-export class BungeeBridgeProvider implements BridgeProvider<BridgeQuoteResult> {
+export class BungeeBridgeProvider implements HookBridgeProvider<BridgeQuoteResult> {
   type = providerType
 
   info: BridgeProviderInfo = {
@@ -67,7 +69,24 @@ export class BungeeBridgeProvider implements BridgeProvider<BridgeQuoteResult> {
   }
 
   async getQuote(): Promise<BridgeQuoteResult> {
-    throw new BridgeProviderQuoteError(BridgeQuoteErrors.NO_ROUTES, { provider: BUNGEE_HOOK_DAPP_ID })
+    throw noRoutesError()
+  }
+
+  // The quote flow still reaches the hook methods when intermediate tokens were cached before Bungee went read-only
+  async getGasLimitEstimationForHook(): Promise<number> {
+    throw noRoutesError()
+  }
+
+  async getUnsignedBridgeCall(): Promise<EvmCall> {
+    throw noRoutesError()
+  }
+
+  async getSignedHook(): Promise<BridgeHook> {
+    throw noRoutesError()
+  }
+
+  async decodeBridgeHook(): Promise<BridgeDeposit> {
+    throw new Error('Not implemented')
   }
 
   async getBridgingParams(
@@ -138,6 +157,10 @@ export class BungeeBridgeProvider implements BridgeProvider<BridgeQuoteResult> {
 
     return response.status
   }
+}
+
+function noRoutesError(): BridgeProviderQuoteError {
+  return new BridgeProviderQuoteError(BridgeQuoteErrors.NO_ROUTES, { provider: BUNGEE_HOOK_DAPP_ID })
 }
 
 async function fetchJson<T>(url: string, isValid: (json: unknown) => json is T): Promise<T> {

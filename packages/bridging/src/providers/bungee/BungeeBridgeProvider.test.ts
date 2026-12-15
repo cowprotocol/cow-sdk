@@ -1,9 +1,15 @@
 import { EnrichedOrder } from '@cowprotocol/sdk-order-book'
-import { SupportedChainId } from '@cowprotocol/sdk-config'
+import { SupportedChainId, TokenInfo } from '@cowprotocol/sdk-config'
+import { setGlobalAdapter, TTLCache } from '@cowprotocol/sdk-common'
+import { TradingSdk } from '@cowprotocol/sdk-trading'
 
 import { BridgeQuoteErrors } from '../../errors'
 import { BridgeStatus } from '../../types'
 import { findBridgeProviderFromHook } from '../../BridgingSdk/findBridgeProviderFromHook'
+import { getQuoteWithBridge } from '../../BridgingSdk/getQuoteWithBridge'
+import { getCacheKey } from '../../BridgingSdk/helpers'
+import { quoteBridgeRequest } from '../../BridgingSdk/mock/bridgeRequestMocks'
+import { createAdapters } from '../../../tests/setup'
 import { BUNGEE_HOOK_DAPP_ID, BungeeBridgeProvider } from './BungeeBridgeProvider'
 import { BungeeBridgeName, BungeeEvent, BungeeEventStatus } from './types'
 
@@ -75,6 +81,30 @@ describe('BungeeBridgeProvider (read-only)', () => {
     expect(await provider.getIntermediateTokens()).toEqual([])
     await expect(provider.getQuote()).rejects.toThrow(BridgeQuoteErrors.NO_ROUTES)
     expect(mockFetch).not.toHaveBeenCalled()
+  })
+
+  it('rejects quotes with NO_ROUTES when intermediate tokens were cached before Bungee went read-only', async () => {
+    setGlobalAdapter(createAdapters().viemAdapter)
+
+    const intermediateTokensCache = new TTLCache<TokenInfo[]>('test', false)
+    const cacheKey = getCacheKey({
+      id: BUNGEE_HOOK_DAPP_ID,
+      buyChainId: quoteBridgeRequest.buyTokenChainId.toString(),
+      sellChainId: quoteBridgeRequest.sellTokenChainId.toString(),
+      tokenAddress: quoteBridgeRequest.buyTokenAddress,
+    })
+    intermediateTokensCache.set(cacheKey, [
+      { address: '0x123', name: 'Token1', symbol: 'TK1', decimals: 18, chainId: quoteBridgeRequest.sellTokenChainId },
+    ])
+
+    // An empty TradingSdk: any swap quote attempt fails with a TypeError instead of NO_ROUTES
+    await expect(
+      getQuoteWithBridge(provider, {
+        swapAndBridgeRequest: quoteBridgeRequest,
+        tradingSdk: {} as TradingSdk,
+        intermediateTokensCache,
+      }),
+    ).rejects.toThrow(BridgeQuoteErrors.NO_ROUTES)
   })
 
   it('is found from the bridging hook of a past Bungee order', () => {
