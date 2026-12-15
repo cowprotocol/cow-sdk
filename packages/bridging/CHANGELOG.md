@@ -1,5 +1,52 @@
 # Changelog
 
+## [5.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.0...sdk-bridging-v5.0.1) (2026-12-09)
+
+
+### 🐛 Bug Fixes
+
+* **bridge:** stop fallback intermediate-token on 429 ([#1126](https://github.com/cowprotocol/cow-sdk/issues/1126)) ([7f1b3a6](https://github.com/cowprotocol/cow-sdk/commit/7f1b3a6de963d5cbf7c804429af5e78b9c9bc3db))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.0.1
+    * @cowprotocol/sdk-trading bumped to 2.8.7
+  * devDependencies
+    * @cowprotocol/sdk-order-signing bumped to 1.1.31
+
+## [5.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v4.7.0...sdk-bridging-v5.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118))
+
+### ✨ Features
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118)) ([b932c2d](https://github.com/cowprotocol/cow-sdk/commit/b932c2d4e28255293a7c434b59d05eb79e86f59a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.4
+    * @cowprotocol/sdk-common bumped to 0.14.11
+    * @cowprotocol/sdk-config bumped to 3.0.0
+    * @cowprotocol/sdk-contracts-ts bumped to 5.0.0
+    * @cowprotocol/sdk-cow-shed bumped to 0.6.12
+    * @cowprotocol/sdk-order-book bumped to 5.0.0
+    * @cowprotocol/sdk-trading bumped to 2.8.6
+    * @cowprotocol/sdk-weiroll bumped to 0.2.18
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.27
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.27
+    * @cowprotocol/sdk-order-signing bumped to 1.1.30
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.0
+
 ## [4.7.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v4.6.1...sdk-bridging-v4.7.0) (2026-11-30)
 
 

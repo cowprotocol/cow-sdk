@@ -91,7 +91,6 @@ describe('getWallet utilities', () => {
         SupportedChainId.POLYGON,
         SupportedChainId.AVALANCHE,
         SupportedChainId.BNB,
-        SupportedChainId.LINEA,
         SupportedChainId.PLASMA,
         SupportedChainId.INK,
         SupportedChainId.ROBINHOOD,

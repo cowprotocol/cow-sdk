@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v2.11.4...sdk-config-v3.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118))
+
+### ✨ Features
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118)) ([b932c2d](https://github.com/cowprotocol/cow-sdk/commit/b932c2d4e28255293a7c434b59d05eb79e86f59a))
+
 ## [2.11.4](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v2.11.3...sdk-config-v2.11.4) (2026-11-30)
 
 

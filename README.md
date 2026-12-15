@@ -28,7 +28,6 @@ CoW Swap is currently available on the following chains:
 - **Arbitrum One** (42161)
 - **Avalanche** (43114)
 - **Ink** (57073)
-- **Linea** (59144)
 - **Solana** (1000000001)
 - **Sepolia** (11155111) (Testnet)
 

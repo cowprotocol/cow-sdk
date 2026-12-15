@@ -9,7 +9,6 @@ export const BungeeCowswapLibAddresses: Record<TargetChainId, string | undefined
   [SupportedChainId.AVALANCHE]: BUNGEE_COWSWAP_LIB_ADDRESS,
   [SupportedChainId.POLYGON]: BUNGEE_COWSWAP_LIB_ADDRESS,
   [SupportedChainId.BNB]: undefined, // TODO: confirm
-  [SupportedChainId.LINEA]: undefined, // TODO: confirm
   [SupportedChainId.PLASMA]: undefined, // TODO: confirm
   [SupportedChainId.INK]: undefined, // TODO: confirm
   [SupportedChainId.ROBINHOOD]: undefined,
@@ -28,7 +27,6 @@ export const SocketVerifierAddresses: Record<TargetChainId, string | undefined> 
   [SupportedChainId.AVALANCHE]: SOCKET_VERIFIER_ADDRESS,
   [SupportedChainId.POLYGON]: SOCKET_VERIFIER_ADDRESS,
   [SupportedChainId.BNB]: undefined, // TODO: confirm
-  [SupportedChainId.LINEA]: undefined, // TODO: confirm
   [SupportedChainId.PLASMA]: undefined, // TODO: confirm
   [SupportedChainId.INK]: undefined, // TODO: confirm
   [SupportedChainId.ROBINHOOD]: undefined,
@@ -47,7 +45,6 @@ export const BungeeApproveAndBridgeV1Addresses: Record<TargetChainId, string | u
   [SupportedChainId.AVALANCHE]: BUNGEE_APPROVE_AND_BRIDGE_V1_ADDRESS,
   [SupportedChainId.POLYGON]: BUNGEE_APPROVE_AND_BRIDGE_V1_ADDRESS,
   [SupportedChainId.BNB]: undefined, // TODO: confirm
-  [SupportedChainId.LINEA]: undefined, // TODO: confirm
   [SupportedChainId.PLASMA]: undefined, // TODO: confirm
   [SupportedChainId.INK]: undefined, // TODO: confirm
   [SupportedChainId.ROBINHOOD]: undefined,
