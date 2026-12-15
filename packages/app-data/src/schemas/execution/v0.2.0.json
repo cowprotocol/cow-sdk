@@ -1,0 +1,27 @@
+{
+  "$id": "#execution/v0.2.0.json",
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "title": "Execution",
+  "description": "Controls when and how the order becomes solvable. `enableWaitForCow` waits for the next canonical batch; `enableFastPath` opts into out-of-competition (\"fast path\") execution; `validFrom` delays when the order may enter an auction. At most one of `enableWaitForCow: true`, `enableFastPath: true`, and `validFrom` may be set.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "enableWaitForCow": {
+      "title": "Enable Wait for CoW",
+      "description": "Opt into waiting for the next canonical batch instead of the next auction. Explicit `false` is a normal auction. Mutually exclusive with `enableFastPath: true` and with `validFrom`.",
+      "type": "boolean",
+      "default": false
+    },
+    "enableFastPath": {
+      "title": "Enable Fast Path",
+      "description": "Opt into out-of-competition (\"fast path\") execution: the winning quote's solver can settle the order directly, within a short exclusivity window, instead of waiting for the next auction. Mutually exclusive with `enableWaitForCow: true` and with `validFrom`.",
+      "type": "boolean",
+      "default": false
+    },
+    "validFrom": {
+      "title": "Valid From",
+      "description": "Earliest time, as a UNIX timestamp in seconds, at which the order may enter an auction. Mutually exclusive with `enableWaitForCow: true` and with `enableFastPath: true`.",
+      "type": "integer"
+    }
+  }
+}

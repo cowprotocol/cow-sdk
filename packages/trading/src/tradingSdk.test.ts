@@ -75,7 +75,7 @@ const mockOrder: EnrichedOrder = {
   signature: '0x',
   creationDate: '2023-01-01T00:00:00.000Z',
   status: OrderStatus.OPEN,
-  class: OrderClass.MARKET,
+  class: OrderClass.LIMIT,
   totalFee: '10000000000000000',
   executedSellAmount: '0',
   executedSellAmountBeforeFees: '0',

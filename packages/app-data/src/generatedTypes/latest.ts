@@ -1,3 +1,3 @@
 // generated file, do not edit manually
 
-export * as cowAppDataLatestScheme from './v1.16.0'
+export * as cowAppDataLatestScheme from './v1.17.0'
