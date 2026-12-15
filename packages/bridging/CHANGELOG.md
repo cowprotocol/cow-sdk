@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.0.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.1...sdk-bridging-v5.0.2) (2026-12-15)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.1.0
+    * @cowprotocol/sdk-trading bumped to 2.8.8
+  * devDependencies
+    * @cowprotocol/sdk-order-signing bumped to 1.1.32
+
 ## [5.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.0...sdk-bridging-v5.0.1) (2026-12-09)
 
 
