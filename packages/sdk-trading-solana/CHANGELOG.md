@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.0.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v3.0.2...sdk-trading-solana-v3.0.3) (2026-12-15)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.1.0
+    * @cowprotocol/sdk-trading bumped to 2.8.8
+
 ## [3.0.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v3.0.1...sdk-trading-solana-v3.0.2) (2026-12-09)
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-book-v5.0.1...sdk-order-book-v5.1.0) (2026-12-15)
+
+
+### ✨ Features
+
+* **orderbook:** add getOrdersByUids ([#1127](https://github.com/cowprotocol/cow-sdk/issues/1127)) ([317241f](https://github.com/cowprotocol/cow-sdk/commit/317241f3456b884691034922b59bddadf078dab7))
+
 ## [5.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-book-v5.0.0...sdk-order-book-v5.0.1) (2026-12-09)
 
 

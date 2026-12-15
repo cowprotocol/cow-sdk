@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.8.8](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-v2.8.7...sdk-trading-v2.8.8) (2026-12-15)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.1.0
+    * @cowprotocol/sdk-order-signing bumped to 1.1.32
+
 ## [2.8.7](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-v2.8.6...sdk-trading-v2.8.7) (2026-12-09)
 
 

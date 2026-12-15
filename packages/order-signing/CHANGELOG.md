@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.32](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-signing-v1.1.31...sdk-order-signing-v1.1.32) (2026-12-15)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.1.0
+
 ## [1.1.31](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-signing-v1.1.30...sdk-order-signing-v1.1.31) (2026-12-09)
 
 
