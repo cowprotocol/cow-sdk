@@ -35,7 +35,7 @@ The BridgingSdk supports two types of operations:
 Supported bridge providers:
 
 - **NEAR Intents**: Cross-chain swaps via the NEAR Intents 1Click API
-- **Bungee** (read-only): no longer quotes; `BungeeBridgeProvider` only resolves the bridging status of orders already bridged through Bungee (e.g. pass it to `getCrossChainOrder`)
+- **Bungee** (read-only): no longer quotes; `BungeeBridgeProvider` only resolves the bridging status of orders already bridged through Bungee (e.g. pass it to `getCrossChainOrder`). Bungee only keeps about 6 months of history: for older orders `getCrossChainOrder` throws `BridgeOrderParsingError` because no bridging details can be derived. The provider will be removed after mid-June 2027
 
 > Since `BridgingSdk` is compatible with [TradingSDK](https://github.com/cowprotocol/cow-sdk/tree/main/packages/trading/README.md), almost everything described for `TradingSDK` applies to `BridgingSdk` as well.
 > The main difference is smart contract wallet support. Currently, `BridgingSdk` only supports EOA wallets; this will likely change soon — stay tuned!

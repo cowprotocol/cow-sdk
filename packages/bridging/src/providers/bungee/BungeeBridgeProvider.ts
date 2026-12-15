@@ -34,6 +34,12 @@ const providerType = 'HookBridgeProvider' as const
  * Bungee no longer serves quotes for CoW, so this provider never offers a route: it returns no networks, tokens or
  * intermediate tokens, and `getQuote` throws `NO_ROUTES`. It only resolves the bridging params and status of
  * past orders, from Bungee's events API (and Across's status API for Across routes).
+ *
+ * Bungee's events API only keeps about 6 months of history: older orders come back with no events, so
+ * `getBridgingParams` returns null and `getStatus` returns UNKNOWN for them.
+ *
+ * TODO(2027-06): the last Bungee orders were placed on 2026-12-14, so this provider can be removed completely
+ * once they age out of that window (mid-June 2027).
  */
 export class BungeeBridgeProvider implements BridgeProvider<BridgeQuoteResult> {
   type = providerType
