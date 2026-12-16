@@ -121,7 +121,7 @@ yarn add @cowprotocol/cow-sdk
 ### Basic Setup
 
 ```typescript
-import { BridgingSdk, NearIntentsBridgeProvider } from '@cowprotocol/cow-sdk'
+import { BridgingSdk, BungeeBridgeProvider, NearIntentsBridgeProvider } from '@cowprotocol/cow-sdk'
 import { ViemAdapter } from '@cowprotocol/sdk-viem-adapter'
 import { createPublicClient, http, privateKeyToAccount } from 'viem'
 import { sepolia } from 'viem/chains'
@@ -135,13 +135,15 @@ const adapter = new ViemAdapter({
   signer: privateKeyToAccount('YOUR_PRIVATE_KEY' as `0x${string}`)
 })
 
-// Initialize the bridge provider
+// Initialize the bridge providers
 const nearIntentsProvider = new NearIntentsBridgeProvider()
+// Optional, read-only: only needed to load orders bridged through Bungee (until mid-June 2027)
+const bungeeProvider = new BungeeBridgeProvider()
 
 // Create the BridgingSdk instance
 const bridgingSdk = new BridgingSdk(
   {
-    providers: [nearIntentsProvider],
+    providers: [nearIntentsProvider, bungeeProvider], // getQuote uses the first provider
     enableLogging: true, // Optional: enable debug logging
   },
   adapter
@@ -221,7 +223,7 @@ async function performCrossChainSwap(wallet: Wallet, bridgingSdk: BridgingSdk): 
 ```typescript
 interface BridgingSdkOptions {
   /**
-   * Bridge providers to use. Currently supports only one provider.
+   * Bridge providers to use. `getQuote` uses the first one; `getMultiQuotes` and `getBestQuote` query all of them unless `providerDappIds` is set.
    */
   providers: BridgeProvider<BridgeQuoteResult>[]
 

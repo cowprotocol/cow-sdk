@@ -306,7 +306,7 @@ export class YourBridgeProvider implements BridgeProvider<YourBridgeQuoteResult>
 > 1. Approve sell token spending from `CoW Shed proxy`
 > 2. Transfer funds from `CoW Shed proxy` to your deposit smart-contract
 >
-> See [`createBungeeDepositCall`](https://github.com/cowprotocol/cow-sdk/blob/sdk-bridging-v5.0.1/packages/bridging/src/providers/bungee/createBungeeDepositCall.ts) as an example (the Bungee provider was removed after `@cowprotocol/sdk-bridging@5.0.1`)
+> See [`createBungeeDepositCall`](https://github.com/cowprotocol/cow-sdk/blob/sdk-bridging-v5.0.1/packages/bridging/src/providers/bungee/createBungeeDepositCall.ts) as an example. Bungee quoting, including this deposit call, was removed after `@cowprotocol/sdk-bridging@5.0.1`; `BungeeBridgeProvider` now only looks up past orders.
 
 ```typescript
 export class YourBridgeProvider implements BridgeProvider<YourBridgeQuoteResult> {
