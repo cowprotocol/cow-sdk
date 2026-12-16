@@ -16,6 +16,7 @@ import {
   CompetitionOrderStatus,
   NativePriceResponse,
   Order,
+  OrderByUidResult,
   OrderCreation,
   OrderQuoteRequest,
   OrderQuoteResponse,
@@ -27,7 +28,7 @@ import {
 } from './generated'
 import { DEFAULT_BACKOFF_OPTIONS, DEFAULT_LIMITER_OPTIONS, FetchParams, OrderBookApiError, request } from './request'
 import { transformOrder } from './transformOrder'
-import { EnrichedOrder, OrderByUidResult, SolanaOrderCreation, SolanaQuoteResponse } from './types'
+import { EnrichedOrder, EnrichedOrderByUidResult, SolanaOrderCreation, SolanaQuoteResponse } from './types'
 import { OrderCancellations } from './signingSchemes'
 
 /** The most UIDs the order book accepts in one `POST /api/v1/orders/by_uids` request. */
@@ -316,7 +317,7 @@ export class OrderBookApi {
    * @param contextOverride Optional context override for this request.
    * @returns For each order found, either `{ order }` or `{ error: { uid, description } }`.
    */
-  getOrdersByUids(orderUids: UID[], contextOverride: PartialApiContext = {}): Promise<Array<OrderByUidResult>> {
+  getOrdersByUids(orderUids: UID[], contextOverride: PartialApiContext = {}): Promise<Array<EnrichedOrderByUidResult>> {
     const batches: UID[][] = []
     for (let i = 0; i < orderUids.length; i += MAX_UIDS_PER_REQUEST) {
       batches.push(orderUids.slice(i, i + MAX_UIDS_PER_REQUEST))
@@ -478,13 +479,13 @@ export class OrderBookApi {
    * @param appDataHash `bytes32` hash of the app data
    * @param fullAppData Full app data to be uploaded
    * @param contextOverride Optional context override for this request.
-   * @returns The string encoding of the full app data that was uploaded.
+   * @returns The `appDataHash` the full app data was registered under.
    */
   uploadAppData(
     appDataHash: AppDataHash,
     fullAppData: string,
     contextOverride: PartialApiContext = {},
-  ): Promise<AppDataObject> {
+  ): Promise<AppDataHash> {
     return this.fetch(
       { path: `/api/v1/app_data/${appDataHash}`, method: 'PUT', body: { fullAppData } },
       contextOverride,

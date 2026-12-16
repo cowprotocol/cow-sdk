@@ -1,4 +1,4 @@
-import { Order, OrderParameters, OrderQuoteResponse, UID } from './generated'
+import { Order, OrderByUidResult, OrderParameters, OrderQuoteResponse } from './generated'
 
 /**
  * An order with the total fee added.
@@ -8,9 +8,9 @@ export interface EnrichedOrder extends Order {
 }
 
 /**
- * One item of the `getOrdersByUids` result: the order, or why the order book could not return it.
+ * One item of the `getOrdersByUids` result: an {@link OrderByUidResult} whose order is enriched like `getOrder`'s.
  */
-export type OrderByUidResult = { order: EnrichedOrder } | { error: { uid: UID; description: string } }
+export type EnrichedOrderByUidResult = { order: EnrichedOrder } | Extract<OrderByUidResult, { error: unknown }>
 
 /**
  * The costs a Solana quote has already netted out of its amounts, in atoms of `token`.
