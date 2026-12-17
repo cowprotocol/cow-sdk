@@ -2,6 +2,7 @@ import { OrderStatus } from '@cowprotocol/sdk-order-book'
 import * as v from 'valibot'
 
 import { deriveTwapStatus } from './deriveTwapStatus'
+import { getTwapVariant } from './twap-variant'
 
 import {
   ADDRESS_SCHEMA,
@@ -20,6 +21,7 @@ import {
 export const GET_TWAP_ORDERS_PARAMS_SCHEMA = v.object({
   resolvedOwner: ADDRESS_SCHEMA,
   chainId: SUPPORTED_EVM_CHAIN_ID_SCHEMA,
+  twapVariant: v.optional(v.picklist(['twap', 'dca'])),
   updatedAtBlockGte: v.optional(v.pipe(v.bigint(), v.minValue(0n, 'must be a non-negative bigint'))),
 })
 
@@ -52,6 +54,7 @@ export const TWAP_PARENT_SCHEMA = v.pipe(
   v.object({
     eventId: NON_EMPTY_STRING_SCHEMA,
     hash: BYTES_32_SCHEMA,
+    salt: v.optional(BYTES_32_SCHEMA),
     chainId: SUPPORTED_EVM_CHAIN_ID_SCHEMA,
     owner: ADDRESS_SCHEMA,
     resolvedOwner: ADDRESS_SCHEMA,
@@ -71,6 +74,7 @@ export const TWAP_PARENT_SCHEMA = v.pipe(
     ({
       additionalData: { executedSellAmount, executedBuyAmount, executedFee },
       schedule,
+      salt,
       createdAt,
       status,
       ...parent
@@ -82,6 +86,7 @@ export const TWAP_PARENT_SCHEMA = v.pipe(
         ...parent,
         createdAt,
         lifecycleStatus: status,
+        ...(salt === undefined ? {} : { twapVariant: getTwapVariant(salt) }),
         executedAmounts: {
           executedSellAmount,
           executedBuyAmount,

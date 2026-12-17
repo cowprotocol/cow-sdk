@@ -1,12 +1,19 @@
+import { setGlobalAdapter } from '@cowprotocol/sdk-common'
 import { SupportedChainId } from '@cowprotocol/sdk-config'
 
 import {
+  createDcaSalt,
   ProgrammaticOrderApi,
   type GetTwapOrderParams,
   type GetTwapOrdersParams,
   type GetTwapPartOrdersParams,
   type QueryDirection,
 } from '../src'
+
+import { createAdapters } from './setup'
+
+const DCA_SALT = '0xdca0beefcafe0001' + 'ab'.repeat(24)
+const TWAP_SALT = '0x' + 'ab'.repeat(32)
 
 const EOA = '0x016f34D4f2578c3e9DFfC3f2b811Ba30c0c9e7f3'
 
@@ -15,14 +22,60 @@ describe('ProgrammaticOrderApi', () => {
     jest.restoreAllMocks()
   })
 
+  it('creates a distinct marked bytes32 salt for each DCA plan', () => {
+    setGlobalAdapter(createAdapters().viemAdapter)
+    const first = createDcaSalt()
+    const second = createDcaSalt()
+
+    expect(first).toMatch(/^0xdca0beefcafe0001[0-9a-f]{48}$/i)
+    expect(second).toMatch(/^0xdca0beefcafe0001[0-9a-f]{48}$/i)
+    expect(second).not.toBe(first)
+  })
+
+  it.each([
+    ['dca', DCA_SALT],
+    ['twap', TWAP_SALT],
+  ] as const)('filters by %s on the server before pagination', async (twapVariant, salt) => {
+    const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          data: { twapOrders: { items: [{ ...twapParent('event', 200), salt }], totalCount: 3 } },
+        }),
+      ),
+    )
+
+    const result = await new ProgrammaticOrderApi({ apiUrl: 'https://example.com' }).getTwapOrders(
+      { resolvedOwner: EOA, chainId: SupportedChainId.GNOSIS_CHAIN, twapVariant },
+      { limit: 1, offset: 2 },
+    )
+    const request = JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)) as {
+      query: string
+      variables: Record<string, unknown>
+    }
+
+    expect(request.query).toContain('where: $where')
+    expect(request.variables).toMatchObject({
+      where: {
+        twapVariant,
+        resolvedOwner: EOA.toLowerCase(),
+        chainId: SupportedChainId.GNOSIS_CHAIN,
+        orderType: 'TWAP',
+      },
+      limit: 1,
+      offset: 2,
+    })
+    expect(result.items[0]?.twapVariant).toBe(twapVariant)
+    expect(result.totalCount).toBe(3)
+  })
+
   it('fetches deployed CoWSheds for an EOA across indexed chains', async () => {
     const sheds = [
       { address: `0x${'1'.repeat(40)}`, chainId: 1, txHash: `0x${'a'.repeat(64)}`, blockNumber: '123' },
       { address: `0x${'2'.repeat(40)}`, chainId: 100, txHash: `0x${'b'.repeat(64)}`, blockNumber: '456' },
     ]
-    const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify({ data: { ownerMappings: { items: sheds, totalCount: 2 } } })),
-    )
+    const fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { ownerMappings: { items: sheds, totalCount: 2 } } })))
 
     const result = await new ProgrammaticOrderApi({ apiUrl: 'https://example.com' }).getDeployedCowSheds(
       { owner: EOA },
@@ -44,9 +97,9 @@ describe('ProgrammaticOrderApi', () => {
   })
 
   it('filters deployed CoWSheds by chain', async () => {
-    const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-      new Response(JSON.stringify({ data: { ownerMappings: { items: [], totalCount: 0 } } })),
-    )
+    const fetchMock = jest
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { ownerMappings: { items: [], totalCount: 0 } } })))
 
     await new ProgrammaticOrderApi({ apiUrl: 'https://example.com' }).getDeployedCowSheds({
       owner: EOA,
@@ -147,7 +200,7 @@ describe('ProgrammaticOrderApi', () => {
         JSON.stringify({
           data: {
             twapOrders: {
-              items: [{ ...twapParent('event', 200), partOrdersCount: 3 }],
+              items: [{ ...twapParent('event', 200), salt: DCA_SALT, partOrdersCount: 3 }],
               totalCount: 1,
             },
           },
@@ -166,11 +219,9 @@ describe('ProgrammaticOrderApi', () => {
     }
 
     expect(request.query).toContain('programmaticOrders(')
-    expect(request.query).toContain('eventId: $eventId')
-    expect(request.query).toContain('orderType: TWAP')
+    expect(request.query).toContain('where: $where')
     expect(request.variables).toEqual({
-      chainId: SupportedChainId.GNOSIS_CHAIN,
-      eventId: 'event',
+      where: { chainId: SupportedChainId.GNOSIS_CHAIN, eventId: 'event', orderType: 'TWAP' },
       limit: 1,
     })
     if (!order) throw new Error('Expected a TWAP order')
@@ -178,6 +229,7 @@ describe('ProgrammaticOrderApi', () => {
     expect(order).toMatchObject({
       eventId: 'event',
       createdAt: 200,
+      twapVariant: 'dca',
       partOrdersCount: 3,
     })
     expect(txHash).toBe(`0x${'3'.repeat(64)}`)
@@ -301,13 +353,17 @@ describe('ProgrammaticOrderApi', () => {
       variables: Record<string, unknown>
     }
 
+    expect(request.query).not.toContain('twapVariant:')
     expect(request.query).toContain('orderBy: "eventId"')
     expect(request.query).toContain('orderDirection: $direction')
     expect(request.query).not.toContain('discreteOrders {\n')
     expect(request.query).toContain('txHash')
     expect(request.variables).toEqual({
-      resolvedOwner: EOA.toLowerCase(),
-      chainId: SupportedChainId.GNOSIS_CHAIN,
+      where: {
+        resolvedOwner: EOA.toLowerCase(),
+        chainId: SupportedChainId.GNOSIS_CHAIN,
+        orderType: 'TWAP',
+      },
       offset: 1,
       limit: 2,
       direction: 'asc',
@@ -349,8 +405,7 @@ describe('ProgrammaticOrderApi', () => {
       variables: Record<string, unknown>
     }
 
-    expect(request.query).toContain('updatedAtBlock_gte: $updatedAtBlockGte')
-    expect(request.variables.updatedAtBlockGte).toBe('10')
+    expect(request.variables.where).toMatchObject({ updatedAtBlock_gte: '10' })
     expect(page).toEqual({ items: [], totalCount: 2 })
   })
   it('applies query options to a part-order page', async () => {
