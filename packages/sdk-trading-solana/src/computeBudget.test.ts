@@ -217,9 +217,8 @@ describe('resolveSolanaComputeBudget', () => {
     expect(getPriorityFeeLamports(budget)).toBe(DEFAULT_MAX_PRIORITY_FEE_LAMPORTS)
   })
 
-  // What a large fallback actually costs: the fee rises to the ceiling instead of staying at what
-  // the market price alone would have charged, and the price per unit — what validators rank by —
-  // falls with it. Asserting only `<= the maximum` would hide both.
+  // What a large fallback costs: the fee rises to the ceiling and the price per unit — what
+  // validators rank by — falls with it. Asserting only `<= the maximum` would hide both.
   it('pays the ceiling, at a lower price per unit, on a large named fallback', async () => {
     const market = Array(10).fill(DEFAULT_COMPUTE_UNIT_PRICE_MICRO_LAMPORTS)
 

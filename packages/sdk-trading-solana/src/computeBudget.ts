@@ -21,44 +21,31 @@ export const DEFAULT_MAX_PRIORITY_FEE_LAMPORTS = 5_000
 
 /**
  * Compute units budgeted when the bundle cannot be simulated. Covers the heaviest of 200 sampled
- * creations (26,248 units) together with the wallet guard instructions appended to it (15,234).
- *
- * Sized for one order creation, so it is the wrong default for a bundle of unbounded length — see
- * {@link ResolveSolanaComputeBudgetParams.fallbackUnitLimit}.
+ * creations (26,248 units) together with the wallet guard instructions appended to it (15,234), so a
+ * longer bundle needs its own {@link ResolveSolanaComputeBudgetParams.fallbackUnitLimit}.
  */
 export const FALLBACK_COMPUTE_UNIT_LIMIT = 60_000
 
 const MAX_COMPUTE_UNIT_LIMIT = 1_400_000
 
-// What the runtime grants a non-builtin instruction in a transaction that sets no limit of its own.
-// A builtin one is granted 3,000, so counting every instruction at this rate only ever over-budgets.
+// What the runtime grants a non-builtin instruction; a builtin gets 3,000, so this only over-budgets.
 const RUNTIME_DEFAULT_UNITS_PER_INSTRUCTION = 200_000
 
 /**
- * An upper bound on the compute units the runtime would grant `instructionCount` instructions on its
- * own, had the transaction set no limit at all. Every instruction is counted at the non-builtin
- * allowance, which an instruction count alone cannot tell apart from a builtin one.
+ * An upper bound on the units the runtime would grant `instructionCount` instructions had the
+ * transaction set no limit of its own, capped at 1,400,000. Every instruction counts as non-builtin,
+ * which a count alone cannot tell apart from a builtin one.
  *
- * Budgeting this as the fallback leaves a bundle no worse off than it was before anyone set a limit
- * for it, which is what a caller bundling a batch it cannot size wants: pinning a limit replaces the
- * runtime's per-instruction allowance with one flat number, and a batch capped below what it
- * consumes fails on-chain after the user has signed and paid for it.
- *
- * It is not free. {@link resolveSolanaComputeBudget} holds the priority fee under its ceiling by
- * lowering the unit price, so a limit this large raises the fee *to* that ceiling and drops the
- * price per unit along with it — at `maxPriorityFeeLamports` of 5,000 a 60,000-unit budget pays
- * 3,000 lamports at 50,000 µL/unit, and a 1,400,000-unit one pays the full 5,000 at 3,571. Since
- * validators rank by price per unit, such a transaction pays the most it is allowed to and is still
- * ranked low. That is the trade for not failing outright, and it is worth making only where the
- * bundle genuinely cannot be sized.
+ * For a bundle that cannot be sized: capped below what it consumes it fails on-chain after the user
+ * has signed, and budgeted this high it pays the whole priority-fee ceiling at a low price per unit,
+ * which validators rank last.
  */
 export function getRuntimeDefaultComputeUnitLimit(instructionCount: number): number {
   return clampUnitLimit(Math.max(1, Math.floor(instructionCount)) * RUNTIME_DEFAULT_UNITS_PER_INSTRUCTION)
 }
 
-// Above the cap the runtime grants the maximum but `resolveSolanaComputeBudget` still divides the fee
-// ceiling by the raw number, so the transaction would underpay the ceiling it is held to; at zero that
-// division has no result at all, and a zero limit is rejected on-chain regardless.
+// `resolveSolanaComputeBudget` divides the fee ceiling by the limit: left above the cap it underpays
+// the ceiling the runtime holds it to, and at zero it has no price at all.
 function clampUnitLimit(units: number): number {
   return Math.min(Math.max(1, units), MAX_COMPUTE_UNIT_LIMIT)
 }
@@ -94,11 +81,9 @@ export interface ResolveSolanaComputeBudgetParams {
   /** How long each lookup may take before its fallback is used, in ms. Defaults to 3,000. */
   rpcTimeoutMs?: number
   /**
-   * Units budgeted when the simulation below cannot size the bundle. Defaults to
-   * {@link FALLBACK_COMPUTE_UNIT_LIMIT} and capped at the runtime maximum of 1,400,000. The default
-   * fits one order creation — a caller bundling more than that should pass
-   * {@link getRuntimeDefaultComputeUnitLimit} of its instruction count instead, or an unsimulated
-   * bundle is capped below what it consumes.
+   * Units budgeted when the bundle cannot be simulated, capped at 1,400,000. Defaults to
+   * {@link FALLBACK_COMPUTE_UNIT_LIMIT}, which fits one order creation; a longer bundle should pass
+   * {@link getRuntimeDefaultComputeUnitLimit} of its instruction count.
    */
   fallbackUnitLimit?: number
 }
