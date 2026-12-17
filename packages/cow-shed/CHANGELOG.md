@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.6.13](https://github.com/cowprotocol/cow-sdk/compare/sdk-cow-shed-v0.6.12...sdk-cow-shed-v0.6.13) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-config bumped to 3.0.1
+    * @cowprotocol/sdk-common bumped to 0.14.12
+    * @cowprotocol/sdk-contracts-ts bumped to 5.0.1
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.1
+
 ## [0.6.12](https://github.com/cowprotocol/cow-sdk/compare/sdk-cow-shed-v0.6.11...sdk-cow-shed-v0.6.12) (2026-12-02)
 
 

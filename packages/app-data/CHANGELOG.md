@@ -1,5 +1,19 @@
 # Changelog
 
+## [6.1.5](https://github.com/cowprotocol/cow-sdk/compare/sdk-app-data-v6.1.4...sdk-app-data-v6.1.5) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.12
+  * devDependencies
+    * @cowprotocol/sdk-config bumped to 3.0.1
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.1
+
 ## [6.1.4](https://github.com/cowprotocol/cow-sdk/compare/sdk-app-data-v6.1.3...sdk-app-data-v6.1.4) (2026-12-02)
 
 

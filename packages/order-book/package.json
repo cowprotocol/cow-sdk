@@ -1,6 +1,6 @@
 {
   "name": "@cowprotocol/sdk-order-book",
-  "version": "5.1.0",
+  "version": "6.0.0",
   "description": "CowProtocol Order Book package",
   "repository": {
     "type": "git",

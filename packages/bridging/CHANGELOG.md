@@ -1,5 +1,26 @@
 # Changelog
 
+## [5.0.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.2...sdk-bridging-v5.0.3) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.5
+    * @cowprotocol/sdk-common bumped to 0.14.12
+    * @cowprotocol/sdk-config bumped to 3.0.1
+    * @cowprotocol/sdk-contracts-ts bumped to 5.0.1
+    * @cowprotocol/sdk-cow-shed bumped to 0.6.13
+    * @cowprotocol/sdk-order-book bumped to 6.0.0
+    * @cowprotocol/sdk-trading bumped to 3.0.0
+    * @cowprotocol/sdk-weiroll bumped to 0.2.19
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-order-signing bumped to 1.1.33
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.1
+
 ## [5.0.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.1...sdk-bridging-v5.0.2) (2026-12-15)
 
 
