@@ -1,5 +1,24 @@
 # Changelog
 
+## [6.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-book-v5.1.0...sdk-order-book-v6.0.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **orderbook:** update orderbook types ([#1132](https://github.com/cowprotocol/cow-sdk/issues/1132))
+
+### ✨ Features
+
+* **orderbook:** update orderbook types ([#1132](https://github.com/cowprotocol/cow-sdk/issues/1132)) ([fcf638c](https://github.com/cowprotocol/cow-sdk/commit/fcf638cf10a6fcb51394bdfd1b154c528b34b25f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-config bumped to 3.0.1
+    * @cowprotocol/sdk-common bumped to 0.14.12
+
 ## [5.1.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-book-v5.0.1...sdk-order-book-v5.1.0) (2026-12-15)
 
 

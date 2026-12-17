@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-viem-adapter-v1.0.0...sdk-viem-adapter-v1.0.1) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.12
+
 ## [1.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-viem-adapter-v0.3.41...sdk-viem-adapter-v1.0.0) (2026-12-02)
 
 

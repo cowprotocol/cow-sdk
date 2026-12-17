@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.28](https://github.com/cowprotocol/cow-sdk/compare/sdk-ethers-v6-adapter-v0.4.27...sdk-ethers-v6-adapter-v0.4.28) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.12
+
 ## [0.4.27](https://github.com/cowprotocol/cow-sdk/compare/sdk-ethers-v6-adapter-v0.4.26...sdk-ethers-v6-adapter-v0.4.27) (2026-12-02)
 
 

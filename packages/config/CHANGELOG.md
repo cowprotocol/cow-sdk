@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v3.0.0...sdk-config-v3.0.1) (2026-12-17)
+
+
+### 🐛 Bug Fixes
+
+* **solana:** use Solscan as the Solana block explorer ([#1110](https://github.com/cowprotocol/cow-sdk/issues/1110)) ([36059c4](https://github.com/cowprotocol/cow-sdk/commit/36059c4828ea385da14f2067c312d8206c4e1bf9))
+
 ## [3.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v2.11.4...sdk-config-v3.0.0) (2026-12-02)
 
 

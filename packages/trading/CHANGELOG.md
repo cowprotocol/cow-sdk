@@ -1,5 +1,32 @@
 # Changelog
 
+## [3.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-v2.8.8...sdk-trading-v3.0.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **orderbook:** update orderbook types ([#1132](https://github.com/cowprotocol/cow-sdk/issues/1132))
+
+### ✨ Features
+
+* **orderbook:** update orderbook types ([#1132](https://github.com/cowprotocol/cow-sdk/issues/1132)) ([fcf638c](https://github.com/cowprotocol/cow-sdk/commit/fcf638cf10a6fcb51394bdfd1b154c528b34b25f))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.12
+    * @cowprotocol/sdk-config bumped to 3.0.1
+    * @cowprotocol/sdk-app-data bumped to 6.1.5
+    * @cowprotocol/sdk-order-book bumped to 6.0.0
+    * @cowprotocol/sdk-order-signing bumped to 1.1.33
+    * @cowprotocol/sdk-contracts-ts bumped to 5.0.1
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.1
+
 ## [2.8.8](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-v2.8.7...sdk-trading-v2.8.8) (2026-12-15)
 
 
