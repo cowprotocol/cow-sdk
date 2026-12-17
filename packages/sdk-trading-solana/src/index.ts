@@ -21,6 +21,7 @@ export {
   DEFAULT_MAX_PRIORITY_FEE_LAMPORTS,
   FALLBACK_COMPUTE_UNIT_LIMIT,
   getPriorityFeeLamports,
+  getRuntimeDefaultComputeUnitLimit,
   resolveSolanaComputeBudget,
   SPONSORED_PRIORITY_FEE_CEILING_LAMPORTS,
 } from './computeBudget'
