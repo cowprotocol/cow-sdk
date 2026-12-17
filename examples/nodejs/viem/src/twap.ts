@@ -29,9 +29,11 @@ const APP_CODE = 'CoWSdkNodeExampleViem'
  * `sdk.postTwapOrder()`. The flow is:
  *   1. Use TradingSdk to set up the adapter/signer and build + upload the app-data.
  *   2. Build the order with `Twap.fromData(twapData)`.
- *   3. Submit `twap.createCalldata` to the ComposableCoW contract *from a Safe* — TWAP orders
- *      only become live when msg.sender is a smart-contract wallet with ComposableCoW as its
- *      fallback handler. The watch-tower then posts each part to the order book.
+ *   3. Submit `twap.createCalldata` to the ComposableCoW contract *from a Safe* — the order owner
+ *      must be a smart account that validates the parts (ERC-1271): configure the Safe with
+ *      ExtensibleFallbackHandler and set ComposableCoW as the domain verifier for the settlement
+ *      domain. The watch-tower then posts each part to the order book.
+ *      For a plain EOA, see `twap-eoa.ts` (CoW Shed + ComposableCowPoller).
  *
  * This example submits the create transaction through the Safe Transaction Service using
  * @safe-global/protocol-kit + @safe-global/api-kit: it proposes the transaction and, for a
