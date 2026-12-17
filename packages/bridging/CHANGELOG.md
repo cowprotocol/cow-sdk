@@ -1,5 +1,16 @@
 # Changelog
 
+## [6.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.3...sdk-bridging-v6.0.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **bridging:** make bungee provider read-only ([#1133](https://github.com/cowprotocol/cow-sdk/issues/1133))
+
+### ✨ Features
+
+* **bridging:** make bungee provider read-only ([#1133](https://github.com/cowprotocol/cow-sdk/issues/1133)) ([7de0795](https://github.com/cowprotocol/cow-sdk/commit/7de0795adbea337ecea69f26377368bbbbdf3f20))
+
 ## [5.0.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.2...sdk-bridging-v5.0.3) (2026-12-17)
 
 
