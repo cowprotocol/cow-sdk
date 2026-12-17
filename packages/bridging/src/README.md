@@ -34,7 +34,8 @@ The BridgingSdk supports two types of operations:
 
 Supported bridge providers:
 
-- **Bungee/Socket**: Multi-bridge aggregation platform with support for multiple underlying bridges including Across, CCTP V2, and others
+- **NEAR Intents**: Cross-chain swaps via the NEAR Intents 1Click API
+- **Bungee** (read-only): no longer quotes; `BungeeBridgeProvider` only resolves the bridging status of orders already bridged through Bungee (e.g. pass it to `getCrossChainOrder`). Bungee only keeps about 6 months of history: for older orders `getCrossChainOrder` throws `BridgeOrderParsingError` because no bridging details can be derived. The provider will be removed after mid-June 2027
 
 > Since `BridgingSdk` is compatible with [TradingSDK](https://github.com/cowprotocol/cow-sdk/tree/main/packages/trading/README.md), almost everything described for `TradingSDK` applies to `BridgingSdk` as well.
 > The main difference is smart contract wallet support. Currently, `BridgingSdk` only supports EOA wallets; this will likely change soon — stay tuned!
@@ -120,7 +121,7 @@ yarn add @cowprotocol/cow-sdk
 ### Basic Setup
 
 ```typescript
-import { BridgingSdk, BungeeBridgeProvider } from '@cowprotocol/cow-sdk'
+import { BridgingSdk, BungeeBridgeProvider, NearIntentsBridgeProvider } from '@cowprotocol/cow-sdk'
 import { ViemAdapter } from '@cowprotocol/sdk-viem-adapter'
 import { createPublicClient, http, privateKeyToAccount } from 'viem'
 import { sepolia } from 'viem/chains'
@@ -134,17 +135,15 @@ const adapter = new ViemAdapter({
   signer: privateKeyToAccount('YOUR_PRIVATE_KEY' as `0x${string}`)
 })
 
-// Initialize the bridge provider
-const bungeeProvider = new BungeeBridgeProvider({
-  apiOptions: {
-    includeBridges: ['across', 'cctp-v2'], // Optional: specify which bridges to include
-  },
-})
+// Initialize the bridge providers
+const nearIntentsProvider = new NearIntentsBridgeProvider()
+// Optional, read-only: only needed to load orders bridged through Bungee (until mid-June 2027)
+const bungeeProvider = new BungeeBridgeProvider()
 
 // Create the BridgingSdk instance
 const bridgingSdk = new BridgingSdk(
   {
-    providers: [bungeeProvider],
+    providers: [nearIntentsProvider, bungeeProvider], // getQuote uses the first provider
     enableLogging: true, // Optional: enable debug logging
   },
   adapter
@@ -224,7 +223,7 @@ async function performCrossChainSwap(wallet: Wallet, bridgingSdk: BridgingSdk): 
 ```typescript
 interface BridgingSdkOptions {
   /**
-   * Bridge providers to use. Currently supports only one provider.
+   * Bridge providers to use. `getQuote` uses the first one; `getMultiQuotes` and `getBestQuote` query all of them unless `providerDappIds` is set.
    */
   providers: BridgeProvider<BridgeQuoteResult>[]
 
@@ -257,7 +256,7 @@ interface BridgingSdkOptions {
 ### Advanced Configuration with Custom `TradingSDK`
 
 ```typescript
-import { BridgingSdk, BungeeBridgeProvider, OrderBookApi, SupportedChainId, TradingSdk } from '@cowprotocol/cow-sdk'
+import { BridgingSdk, NearIntentsBridgeProvider, OrderBookApi, SupportedChainId, TradingSdk } from '@cowprotocol/cow-sdk'
 import { ViemAdapter } from '@cowprotocol/sdk-viem-adapter'
 import { createPublicClient, http, privateKeyToAccount } from 'viem'
 import { sepolia } from 'viem/chains'
@@ -286,15 +285,11 @@ const tradingSdk: TradingSdk = new TradingSdk(
   adapter
 )
 
-const bungeeProvider: BungeeBridgeProvider = new BungeeBridgeProvider({
-  apiOptions: {
-    includeBridges: ['across', 'cctp-v2'],
-  },
-})
+const nearIntentsProvider: NearIntentsBridgeProvider = new NearIntentsBridgeProvider()
 
 const bridgingSdk: BridgingSdk = new BridgingSdk(
   {
-    providers: [bungeeProvider],
+    providers: [nearIntentsProvider],
     tradingSdk,
     orderBookApi,
     enableLogging: false,
@@ -389,7 +384,7 @@ import React, { ReactNode, useState } from 'react'
 import { OrderKind } from '@cowprotocol/contracts'
 import {
   BridgingSdk,
-  BungeeBridgeProvider,
+  NearIntentsBridgeProvider,
   CrossChainQuoteAndPost,
   isBridgeQuoteAndPost,
   QuoteBridgeRequest,
@@ -409,15 +404,11 @@ const adapter = new ViemAdapter({
   signer: privateKeyToAccount('YOUR_PRIVATE_KEY' as `0x${string}`)
 })
 
-const bungeeProvider = new BungeeBridgeProvider({
-  apiOptions: {
-    includeBridges: ['across', 'cctp-v2'], // Optional: specify which bridges to include
-  },
-})
+const nearIntentsProvider = new NearIntentsBridgeProvider()
 
 const bridgingSdk = new BridgingSdk(
   {
-    providers: [bungeeProvider]
+    providers: [nearIntentsProvider]
   },
   adapter
 )
@@ -495,7 +486,7 @@ function CrossChainSwapComponent(): ReactNode {
 ### Node.js App
 
 ```javascript
-const { BridgingSdk, BungeeBridgeProvider, SupportedChainId, isBridgeQuoteAndPost } = require('@cowprotocol/cow-sdk')
+const { BridgingSdk, NearIntentsBridgeProvider, SupportedChainId, isBridgeQuoteAndPost } = require('@cowprotocol/cow-sdk')
 const { OrderKind } = require('@cowprotocol/contracts')
 const { Wallet } = require('@ethersproject/wallet')
 const { parseEther } = require('@ethersproject/units')
@@ -524,16 +515,12 @@ async function main() {
   const signer = wallet.connect(provider)
 
   // Initialize bridge provider
-  const bungeeProvider = new BungeeBridgeProvider({
-    apiOptions: {
-      includeBridges: ['across', 'cctp-v2'], // Optional: specify which bridges to include
-    },
-  })
+  const nearIntentsProvider = new NearIntentsBridgeProvider()
 
   // Initialize BridgingSdk
   const bridgingSdk = new BridgingSdk(
     {
-      providers: [bungeeProvider],
+      providers: [nearIntentsProvider],
       enableLogging: true,
     },
     adapter
@@ -764,7 +751,7 @@ This section provides links to all important TypeScript types and interfaces use
 
 - [`BridgingSdk`](https://github.com/cowprotocol/cow-sdk/blob/main/packages/bridging/src/BridgingSdk/BridgingSdk.ts#L65): Main SDK class
 - [`BridgingSdkOptions`](https://github.com/cowprotocol/cow-sdk/blob/main/packages/bridging/src/BridgingSdk/BridgingSdk.ts#L19): SDK configuration options
-- [`BungeeBridgeProvider`](https://github.com/cowprotocol/cow-sdk/blob/main/packages/bridging/src/providers/bungee/BungeeBridgeProvider.ts#L58): Bungee bridge provider implementation
+- [`NearIntentsBridgeProvider`](https://github.com/cowprotocol/cow-sdk/blob/main/packages/bridging/src/providers/near-intents/NearIntentsBridgeProvider.ts#L59): NEAR Intents bridge provider implementation
 
 ### Request and Response Types
 
