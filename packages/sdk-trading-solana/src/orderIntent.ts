@@ -46,6 +46,8 @@ const FLAG_PARTIALLY_FILLABLE = 1 << 2
  */
 /** Inclusive upper bound of a u32, matching the wire width of `validTo` in `EncodedOrderIntent`. */
 const MAX_VALID_TO = 0xffffffff
+/** Inclusive upper bound of a u64, the wire width of both amounts; `setBigUint64` wraps anything above it. */
+const MAX_AMOUNT = 0xffffffffffffffffn
 
 export function encodeOrderIntent(intent: SolanaOrderIntent): Uint8Array {
   if (intent.appData.length !== 32) {
@@ -56,6 +58,9 @@ export function encodeOrderIntent(intent: SolanaOrderIntent): Uint8Array {
   }
   if (intent.sellAmount <= 0n || intent.buyAmount <= 0n) {
     throw new Error('sellAmount and buyAmount must both be greater than zero')
+  }
+  if (intent.sellAmount > MAX_AMOUNT || intent.buyAmount > MAX_AMOUNT) {
+    throw new Error(`sellAmount and buyAmount must not exceed ${MAX_AMOUNT}`)
   }
 
   const bytes = new Uint8Array(ENCODED_ORDER_INTENT_SIZE)
