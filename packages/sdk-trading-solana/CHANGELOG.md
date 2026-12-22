@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v3.1.0...sdk-trading-solana-v3.2.0) (2026-12-22)
+
+
+### ✨ Features
+
+* **solana:** deduct the partner fee from the signed swap amounts ([#1137](https://github.com/cowprotocol/cow-sdk/issues/1137)) ([ee8d89f](https://github.com/cowprotocol/cow-sdk/commit/ee8d89ffceb1bfdf397aaf06e134b96684009118))
+
 ## [3.1.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v3.0.3...sdk-trading-solana-v3.1.0) (2026-12-17)
 
 
