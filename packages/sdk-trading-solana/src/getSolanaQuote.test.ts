@@ -21,6 +21,7 @@ import type { SwapAdvancedSettings } from '@cowprotocol/sdk-trading'
 import { getSolanaQuote } from './getSolanaQuote'
 import { toHex } from './orderIntent'
 import { findOrderPda } from './orderPda'
+import type { SolanaQuoteParameters } from './types'
 
 describe('getSolanaQuote', () => {
   const owner = new PublicKey(new Uint8Array(32).fill(9))
@@ -329,6 +330,108 @@ describe('getSolanaQuote', () => {
 
       expect(quoteResults.appDataInfo.doc.appCode).toBe('override-app')
       expect(quoteResults.appDataInfo.doc.metadata.utm).toEqual(utm)
+    })
+  })
+
+  describe('partnerFee', () => {
+    const recipient = new PublicKey(new Uint8Array(32).fill(11)).toBase58()
+    const volumeFee = { volumeBps: 50, recipient }
+
+    function quoteWithPartnerFee(
+      overrides: Pick<SolanaQuoteParameters, 'partnerFee'> & { kind?: OrderKind } = {},
+      advancedSettings?: SwapAdvancedSettings,
+    ): ReturnType<typeof getSolanaQuote> {
+      return getSolanaQuote(
+        {
+          ownerAddress: owner,
+          sellTokenProgramId: TOKEN_PROGRAM_ID,
+          buyTokenProgramId: TOKEN_PROGRAM_ID,
+          receiverAddress: receiver,
+          sellTokenAddress: sellMint,
+          sellTokenDecimals,
+          buyTokenAddress: buyMint,
+          buyTokenDecimals,
+          appCode: APP_CODE,
+          amount: 1_000_000_000n,
+          kind: OrderKind.SELL,
+          slippageBps: 50,
+          ...overrides,
+        },
+        { orderBookApi: orderBookApiMock, advancedSettings },
+      )
+    }
+
+    // fee = 9707507795 * 50 / 10000 = 48537538, then 50 bps slippage on 9658970257 = 48294851
+    it('deducts a volume fee from the buy amount a sell order signs', async () => {
+      mockQuoteResponse()
+
+      const { solanaQuote, quoteResults } = await quoteWithPartnerFee({ partnerFee: volumeFee })
+
+      expect(solanaQuote.intent.sellAmount).toBe(1_000_000_000n)
+      expect(solanaQuote.intent.buyAmount).toBe(9_610_675_406n)
+      expect(quoteResults.amountsAndCosts.costs.partnerFee).toEqual({ amount: 48_537_538n, bps: 50 })
+    })
+
+    // fee = 1000000000 * 50 / 10000 = 5000000, then 50 bps slippage on 1005000000 = 5025000
+    it('adds a volume fee to the sell amount a buy order signs', async () => {
+      mockQuoteResponse({ kind: OrderKind.BUY })
+
+      const { solanaQuote } = await quoteWithPartnerFee({ partnerFee: volumeFee, kind: OrderKind.BUY })
+
+      expect(solanaQuote.intent.sellAmount).toBe(1_010_025_000n)
+      expect(solanaQuote.intent.buyAmount).toBe(9_707_507_795n)
+    })
+
+    it('signs the quoted amounts less slippage when there is no fee', async () => {
+      mockQuoteResponse()
+
+      const { solanaQuote, quoteResults } = await quoteWithPartnerFee()
+
+      expect(solanaQuote.intent.buyAmount).toBe(9_658_970_257n)
+      expect(quoteResults.amountsAndCosts.costs.partnerFee.amount).toBe(0n)
+    })
+
+    it('records the fee in the doc the quote is requested with and the intent commits to', async () => {
+      mockQuoteResponse()
+
+      const { solanaQuote, quoteResults } = await quoteWithPartnerFee({ partnerFee: volumeFee })
+
+      const requested = getSolanaQuoteMock.mock.calls[0]?.[0]
+      expect(JSON.parse(requested?.appData as string).metadata.partnerFee).toEqual(volumeFee)
+      expect(quoteResults.appDataInfo.doc.metadata.partnerFee).toEqual(volumeFee)
+      expect(`0x${toHex(solanaQuote.intent.appData)}`).toBe(quoteResults.appDataInfo.appDataKeccak256)
+    })
+
+    it('takes the fee from advancedSettings.appData over the parameter, for both the doc and the amounts', async () => {
+      mockQuoteResponse()
+      const override = { volumeBps: 100, recipient }
+
+      const { quoteResults } = await quoteWithPartnerFee(
+        { partnerFee: volumeFee },
+        { appData: { metadata: { partnerFee: override } } },
+      )
+
+      expect(quoteResults.appDataInfo.doc.metadata.partnerFee).toEqual(override)
+      expect(quoteResults.amountsAndCosts.costs.partnerFee.bps).toBe(100)
+    })
+
+    // Only a volume fee is known at quote time; a surplus fee settles against the fill.
+    it('leaves the signed amounts untouched for a fee with no volume part', async () => {
+      mockQuoteResponse()
+      const surplusFee = { surplusBps: 50, maxVolumeBps: 100, recipient }
+
+      const { solanaQuote, quoteResults } = await quoteWithPartnerFee({ partnerFee: surplusFee })
+
+      expect(solanaQuote.intent.buyAmount).toBe(9_658_970_257n)
+      expect(quoteResults.appDataInfo.doc.metadata.partnerFee).toEqual(surplusFee)
+    })
+
+    it('reports the fee in tradeParameters, so a change to it forces a requote', async () => {
+      mockQuoteResponse()
+
+      const { quoteResults } = await quoteWithPartnerFee({ partnerFee: volumeFee })
+
+      expect(quoteResults.tradeParameters.partnerFee).toEqual(volumeFee)
     })
   })
 

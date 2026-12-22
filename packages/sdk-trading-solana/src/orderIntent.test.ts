@@ -69,6 +69,25 @@ describe('encodeOrderIntent', () => {
   it('rejects a zero buy amount, which the settlement program would reject on-chain', () => {
     expect(() => encodeOrderIntent({ ...SAMPLE_INTENT, buyAmount: 0n })).toThrow('greater than zero')
   })
+
+  it('accepts amounts at the u64 maximum', () => {
+    const max = 0xffffffffffffffffn
+
+    expect(() => encodeOrderIntent({ ...SAMPLE_INTENT, sellAmount: max, buyAmount: max })).not.toThrow()
+  })
+
+  // A fee or slippage added on top of a near-max amount would otherwise be signed modulo 2^64.
+  it('rejects a sell amount above the u64 range instead of silently wrapping', () => {
+    expect(() => encodeOrderIntent({ ...SAMPLE_INTENT, sellAmount: 18_492_000_000_000_000_000n })).toThrow(
+      'must not exceed',
+    )
+  })
+
+  it('rejects a buy amount above the u64 range instead of silently wrapping', () => {
+    expect(() => encodeOrderIntent({ ...SAMPLE_INTENT, buyAmount: 0x1_0000_0000_0000_0000n })).toThrow(
+      'must not exceed',
+    )
+  })
 })
 
 describe('hashOrderIntent', () => {
