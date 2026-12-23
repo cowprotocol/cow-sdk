@@ -43,8 +43,9 @@ import {
   EMPTY_PERMIT,
   HASH_ZERO,
   PERCENT_SCALE,
+  STATE_GAS_DEFAULT_HOOK_GAS_LIMIT,
 } from './const'
-import { CowEnv, SupportedChainId } from '@cowprotocol/sdk-config'
+import { CowEnv, isStateGasChain, SupportedChainId } from '@cowprotocol/sdk-config'
 import { aaveAdapterFactoryAbi } from './abi/AaveAdapterFactory'
 import { collateralSwapAdapterHookAbi } from './abi/CollateralSwapAdapterHook'
 import { debtSwapAdapterAbi } from './abi/DebtSwapAdapter'
@@ -106,7 +107,7 @@ export class AaveCollateralSwapSdk {
   private readonly aaveAdapterFactory: Record<SupportedChainId, string>
   private readonly aavePoolAddress: Record<SupportedChainId, string>
   private readonly adapterDomainName: string
-  private readonly hooksGasLimit: { pre: bigint; post: bigint }
+  private readonly hooksGasLimit?: { pre: bigint; post: bigint }
 
   /**
    * Creates an instance of AaveCollateralSwapSdk.
@@ -135,7 +136,7 @@ export class AaveCollateralSwapSdk {
       config?.aaveAdapterFactory ?? (isStaging ? AAVE_ADAPTER_FACTORY_STAGING : AAVE_ADAPTER_FACTORY)
     this.aavePoolAddress = config?.aavePoolAddress ?? AAVE_POOL_ADDRESS
     this.adapterDomainName = config?.adapterDomainName ?? ADAPTER_DOMAIN_NAME
-    this.hooksGasLimit = config?.hooksGasLimit ?? DEFAULT_HOOK_GAS_LIMIT
+    this.hooksGasLimit = config?.hooksGasLimit
   }
 
   /**
@@ -584,13 +585,15 @@ export class AaveCollateralSwapSdk {
     )
     const postHookCallData = this.getFlashLoanPostHook(flashLoanType, collateralPermit)
     const dappId = AAVE_DAPP_ID_PER_TYPE[flashLoanType]
+    const defaultGasLimit =
+      this.hooksGasLimit ?? (isStateGasChain(chainId) ? STATE_GAS_DEFAULT_HOOK_GAS_LIMIT : DEFAULT_HOOK_GAS_LIMIT)
 
     return {
       pre: [
         {
           target: this.aaveAdapterFactory[chainId],
           callData: preHookCallData,
-          gasLimit: (hooksGasLimit?.preHookGasLimit ?? this.hooksGasLimit.pre).toString(),
+          gasLimit: (hooksGasLimit?.preHookGasLimit ?? defaultGasLimit.pre).toString(),
           dappId,
         },
       ],
@@ -598,7 +601,7 @@ export class AaveCollateralSwapSdk {
         {
           target: expectedInstanceAddress,
           callData: postHookCallData,
-          gasLimit: (hooksGasLimit?.postHookGasLimit ?? this.hooksGasLimit.post).toString(),
+          gasLimit: (hooksGasLimit?.postHookGasLimit ?? defaultGasLimit.post).toString(),
           dappId,
         },
       ],

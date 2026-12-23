@@ -357,6 +357,52 @@ adapterNames.forEach((adapterName) => {
         })
       })
 
+      test.each([SupportedChainId.MAINNET, SupportedChainId.SEPOLIA])(
+        `should use higher default gas limits on state gas chain %s`,
+        async (chainId) => {
+          await flashLoanSdk.collateralSwap(
+            { chainId, tradeParameters: mockTradeParameters, collateralToken },
+            mockTradingSdk,
+          )
+
+          const { hooks } = mockPostSwapOrderFromQuote.mock.calls[0][0].appData.metadata
+
+          expect(hooks.pre[0].gasLimit).toBe('1200000')
+          expect(hooks.post[0].gasLimit).toBe('1500000')
+        },
+      )
+
+      test(`should prefer the constructor hooksGasLimit over the state gas chain defaults`, async () => {
+        const sdk = new AaveCollateralSwapSdk({ hooksGasLimit: { pre: 1_300_000n, post: 1_600_000n } })
+
+        await sdk.collateralSwap(
+          { chainId: SupportedChainId.MAINNET, tradeParameters: mockTradeParameters, collateralToken },
+          mockTradingSdk,
+        )
+
+        const { hooks } = mockPostSwapOrderFromQuote.mock.calls[0][0].appData.metadata
+
+        expect(hooks.pre[0].gasLimit).toBe('1300000')
+        expect(hooks.post[0].gasLimit).toBe('1600000')
+      })
+
+      test(`should prefer the per-operation hooksGasLimit and default only the missing one`, async () => {
+        await flashLoanSdk.collateralSwap(
+          {
+            chainId: SupportedChainId.MAINNET,
+            tradeParameters: mockTradeParameters,
+            collateralToken,
+            settings: { hooksGasLimit: { postHookGasLimit: 1_700_000n } },
+          },
+          mockTradingSdk,
+        )
+
+        const { hooks } = mockPostSwapOrderFromQuote.mock.calls[0][0].appData.metadata
+
+        expect(hooks.pre[0].gasLimit).toBe('1200000')
+        expect(hooks.post[0].gasLimit).toBe('1700000')
+      })
+
       test(`should use custom preHookGasLimit when provided`, async () => {
         const customPreHookGasLimit = 500000n
 

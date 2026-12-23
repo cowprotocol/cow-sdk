@@ -120,6 +120,15 @@ export const DEFAULT_HOOK_GAS_LIMIT = {
   post: 600_000n,
 }
 
+/**
+ * Defaults for chains where `isStateGasChain` is true.
+ * About 20% above the highest need measured by replaying mainnet settlements with EIP-8037 pricing (978k pre, 1.27M post).
+ */
+export const STATE_GAS_DEFAULT_HOOK_GAS_LIMIT = {
+  pre: 1_200_000n,
+  post: 1_500_000n,
+}
+
 export const PERCENT_SCALE = 10_000
 
 // Constants for flash loan fee calculation matching Aave's PercentageMath.percentMul()
