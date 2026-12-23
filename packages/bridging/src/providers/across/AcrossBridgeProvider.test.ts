@@ -12,7 +12,6 @@ import { SuggestedFeesResponse } from './types'
 import { SupportedChainId, TargetChainId } from '@cowprotocol/sdk-config'
 import { setGlobalAdapter } from '@cowprotocol/sdk-common'
 import { createAdapters } from '../../../tests/setup'
-import { DEFAULT_GAS_COST_FOR_HOOK_ESTIMATION } from '../../const'
 import stringify from 'json-stable-stringify'
 
 // Mock AcrossApi
@@ -244,11 +243,21 @@ adapterNames.forEach((adapterName) => {
     })
 
     describe('getGasLimitEstimationForHook', () => {
-      it('should return default gas limit estimation for non-Mainnet to Gnosis', async () => {
+      // The limit is signed into the order, so these are the exact values users sign
+      it.each([
+        { sellTokenChainId: SupportedChainId.MAINNET, proxyCode: '0x1234567890', expected: 600_000 },
+        { sellTokenChainId: SupportedChainId.MAINNET, proxyCode: '0x', expected: 2_600_000 },
+        { sellTokenChainId: SupportedChainId.SEPOLIA, proxyCode: '0x1234567890', expected: 600_000 },
+        { sellTokenChainId: SupportedChainId.SEPOLIA, proxyCode: '0x', expected: 2_600_000 },
+        { sellTokenChainId: SupportedChainId.BASE, proxyCode: '0x1234567890', expected: 400_000 },
+        { sellTokenChainId: SupportedChainId.BASE, proxyCode: '0x', expected: 760_000 },
+      ])('should return $expected on chain $sellTokenChainId with proxy code $proxyCode', async (testCase) => {
+        adapters[adapterName].getCode = jest.fn().mockResolvedValue(testCase.proxyCode)
+
         const request: QuoteBridgeRequest = {
           kind: OrderKind.SELL,
           sellTokenAddress: '0x123',
-          sellTokenChainId: SupportedChainId.MAINNET,
+          sellTokenChainId: testCase.sellTokenChainId,
           buyTokenChainId: SupportedChainId.ARBITRUM_ONE,
           amount: 1000000000000000000n,
           receiver: '0x789',
@@ -262,7 +271,7 @@ adapterNames.forEach((adapterName) => {
 
         const gasLimit = await provider.getGasLimitEstimationForHook(request)
 
-        expect(gasLimit).toEqual(DEFAULT_GAS_COST_FOR_HOOK_ESTIMATION)
+        expect(gasLimit).toEqual(testCase.expected)
       })
     })
   })
