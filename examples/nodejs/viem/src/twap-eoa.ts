@@ -10,6 +10,7 @@ import {
   COW_PROTOCOL_VAULT_RELAYER_ADDRESS,
   WRAPPED_NATIVE_CURRENCIES,
   setGlobalAdapter,
+  isStateGasChain,
 } from '@cowprotocol/cow-sdk'
 import { ViemAdapter } from '@cowprotocol/sdk-viem-adapter'
 // NOTE: Twap is NOT re-exported by `@cowprotocol/cow-sdk` — import it from the composable package.
@@ -144,7 +145,9 @@ async function main() {
             {
               target: POLLER_ADDRESS,
               callData: poller.encodePollFunds(scheduleId),
-              gasLimit: '350000',
+              // Signed into the order, so it can't be raised later. New storage costs about 5x more on
+              // Ethereum (from the Glamsterdam fork) and Sepolia: pollFunds needs up to ~670k gas there.
+              gasLimit: isStateGasChain(chainId) ? '800000' : '350000',
               dappId: POLL_FUNDS_DAPP_ID,
             },
           ],
