@@ -109,6 +109,33 @@ describe('onChainCancellation', () => {
       )
     })
 
+    it('should keep partiallyFillable of the order being cancelled', async () => {
+      const partiallyFillableOrder = {
+        ...mockEnrichedOrder,
+        partiallyFillable: true,
+      }
+
+      const mockEthFlowContract = {
+        address: '0xethflow123456789',
+        estimateGas: {
+          invalidateOrder: jest.fn().mockResolvedValue({
+            toHexString: () => '0x1e848',
+          }),
+        },
+        interface: {
+          encodeFunctionData: jest.fn().mockReturnValue(ENCODED_DATA),
+        },
+      } as unknown as EthFlowContract
+
+      await getEthFlowCancellation(mockEthFlowContract, partiallyFillableOrder)
+
+      expect(mockEthFlowContract.interface.encodeFunctionData).toHaveBeenCalledWith('invalidateOrder', [
+        expect.objectContaining({
+          partiallyFillable: true,
+        }),
+      ])
+    })
+
     it('should return fallback gas when estimation fails', async () => {
       const mockEthFlowContract = {
         address: '0xethflow123456789',

@@ -27,7 +27,7 @@ export async function getEthFlowCancellation(
     appData: order.appData.toString(),
     feeAmount: order.feeAmount,
     validTo: order.validTo.toString(),
-    partiallyFillable: false,
+    partiallyFillable: order.partiallyFillable,
     quoteId: 0, // value doesn't matter, set to 0 for reducing gas costs
   }
 
