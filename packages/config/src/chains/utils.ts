@@ -22,6 +22,18 @@ export function isEvmChain(chainId: ChainId): chainId is EvmChains {
 }
 
 /**
+ * Whether a new storage slot costs about 110k gas (EIP-8037) instead of 22k on this chain, now or from a scheduled fork.
+ *
+ * Gas limits signed into orders must be higher on these chains, because an order signed before the fork can fill after it.
+ *
+ * @param chainId - The chain ID to check
+ * @returns True if the chain has, or is scheduled to have, the EIP-8037 storage pricing
+ */
+export function isStateGasChain(chainId: ChainId): boolean {
+  return chainId === SupportedChainId.MAINNET || chainId === SupportedChainId.SEPOLIA
+}
+
+/**
  * Type guard to check if a chain ID represents an Non EVM chain
  *
  * @param chainId - The chain ID to check
