@@ -1,5 +1,20 @@
 # Changelog
 
+## [10.0.4](https://github.com/cowprotocol/cow-sdk/compare/cow-sdk-v10.0.3...cow-sdk-v10.0.4) (2026-12-24)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.6
+    * @cowprotocol/sdk-common bumped to 0.15.0
+    * @cowprotocol/sdk-config bumped to 3.1.0
+    * @cowprotocol/sdk-contracts-ts bumped to 5.0.2
+    * @cowprotocol/sdk-order-book bumped to 6.0.1
+    * @cowprotocol/sdk-order-signing bumped to 1.1.34
+    * @cowprotocol/sdk-trading bumped to 3.1.0
+
 ## [10.0.3](https://github.com/cowprotocol/cow-sdk/compare/cow-sdk-v10.0.2...cow-sdk-v10.0.3) (2026-12-17)
 
 

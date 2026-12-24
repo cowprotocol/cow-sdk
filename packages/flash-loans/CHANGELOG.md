@@ -1,5 +1,28 @@
 # Changelog
 
+## [5.1.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-flash-loans-v5.0.3...sdk-flash-loans-v5.1.0) (2026-12-24)
+
+
+### ✨ Features
+
+* **glamsterdam:** bump gas limits ([#1143](https://github.com/cowprotocol/cow-sdk/issues/1143)) ([bfb5506](https://github.com/cowprotocol/cow-sdk/commit/bfb55062d70f15cad782df9ee1d9720a14c0aa27))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.15.0
+    * @cowprotocol/sdk-app-data bumped to 6.1.6
+    * @cowprotocol/sdk-trading bumped to 3.1.0
+    * @cowprotocol/sdk-order-signing bumped to 1.1.34
+    * @cowprotocol/sdk-order-book bumped to 6.0.1
+    * @cowprotocol/sdk-config bumped to 3.1.0
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.29
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.29
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.2
+
 ## [5.0.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-flash-loans-v5.0.2...sdk-flash-loans-v5.0.3) (2026-12-17)
 
 
