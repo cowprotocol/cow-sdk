@@ -1,10 +1,8 @@
 import { EthFlowContract, GenericContract, SettlementContract } from '@cowprotocol/sdk-common'
 import { EnrichedOrder } from '@cowprotocol/sdk-order-book'
+import { SupportedChainId } from '@cowprotocol/sdk-config'
 import { TradingTransactionParams as TransactionParams } from './types'
-
-// Fallback If we couldn't estimate gas for on-chain cancellation
-
-const CANCELLATION_GAS_LIMIT_DEFAULT = 150_000n
+import { getFallbackGasLimit } from './utils/misc'
 
 interface OrderCancellationContract<T> extends GenericContract {
   invalidateOrder(payload: T): Promise<any>
@@ -18,6 +16,7 @@ interface OnChainCancellation {
 export async function getEthFlowCancellation(
   ethFlowContract: EthFlowContract,
   order: EnrichedOrder,
+  chainId: SupportedChainId,
 ): Promise<OnChainCancellation> {
   const cancelOrderParams = {
     buyToken: order.buyToken,
@@ -31,21 +30,23 @@ export async function getEthFlowCancellation(
     quoteId: 0, // value doesn't matter, set to 0 for reducing gas costs
   }
 
-  return getOnChainCancellation(ethFlowContract, cancelOrderParams)
+  return getOnChainCancellation(ethFlowContract, cancelOrderParams, chainId)
 }
 
 export async function getSettlementCancellation(
   settlementContract: SettlementContract,
   order: EnrichedOrder,
+  chainId: SupportedChainId,
 ): Promise<OnChainCancellation> {
   const cancelOrderParams = order.uid
 
-  return getOnChainCancellation(settlementContract, cancelOrderParams)
+  return getOnChainCancellation(settlementContract, cancelOrderParams, chainId)
 }
 
 async function getOnChainCancellation<T>(
   contract: OrderCancellationContract<T>,
   cancelOrderParams: T,
+  chainId: SupportedChainId,
 ): Promise<OnChainCancellation> {
   const estimatedGas = await (async () => {
     try {
@@ -54,11 +55,11 @@ async function getOnChainCancellation<T>(
 
         return BigInt(estimated.toHexString ? estimated.toHexString() : `0x${estimated.toString(16)}`)
       }
-      return CANCELLATION_GAS_LIMIT_DEFAULT
+      return getFallbackGasLimit(chainId)
     } catch (error) {
       console.error(error)
 
-      return CANCELLATION_GAS_LIMIT_DEFAULT
+      return getFallbackGasLimit(chainId)
     }
   })()
 

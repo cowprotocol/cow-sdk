@@ -409,8 +409,12 @@ export class TradingSdk {
     const signer = params.signer ? getGlobalAdapter().createSigner(params.signer) : getGlobalAdapter().signer
 
     const { transaction } = await (isEthFlowOrder
-      ? getEthFlowCancellation(getEthFlowContract(signer, chainId, { env, ethFlowContractOverride }), order)
-      : getSettlementCancellation(getSettlementContract(chainId, signer, { env, settlementContractOverride }), order))
+      ? getEthFlowCancellation(getEthFlowContract(signer, chainId, { env, ethFlowContractOverride }), order, chainId)
+      : getSettlementCancellation(
+          getSettlementContract(chainId, signer, { env, settlementContractOverride }),
+          order,
+          chainId,
+        ))
 
     const txReceipt = await signer.sendTransaction(transaction)
 
