@@ -124,6 +124,14 @@ describe('Order Processing Functions', () => {
         })
       }
     })
+
+    test('should reject dates that do not fit in a uint32 instead of wrapping', () => {
+      // 2200-01-01 is 7258118400 seconds, which used to wrap to a smaller value
+      expect(() => timestamp(new Date('2200-01-01T00:00:00Z'))).toThrow(/invalid order validTo 7258118400/)
+      // The last second that still fits, and the first one that does not
+      expect(timestamp(new Date('2106-02-07T06:28:15Z'))).toEqual(4294967295)
+      expect(() => timestamp(new Date('2106-02-07T06:28:16Z'))).toThrow(/invalid order validTo 4294967296/)
+    })
   })
 
   describe('hashify', () => {
@@ -228,6 +236,28 @@ describe('Order Processing Functions', () => {
       // Test error case - invalid UID length
       setGlobalAdapter(adapters.ethersV5Adapter)
       expect(() => extractOrderUidParams('0x1234')).toThrow(/invalid order UID length/)
+    })
+
+    test('should pack in-range dates and reject out-of-range ones on every adapter', () => {
+      const params = {
+        orderDigest: '0x1234567890123456789012345678901234567890123456789012345678901234',
+        owner: COW_PROTOCOL_SETTLEMENT_CONTRACT_ADDRESS[SupportedChainId.MAINNET],
+      }
+      const adapterNames = Object.keys(adapters) as Array<keyof typeof adapters>
+
+      for (const adapterName of adapterNames) {
+        setGlobalAdapter(adapters[adapterName])
+
+        // A date inside the uint32 range still packs, with validTo as the trailing 4 bytes
+        const packed = packOrderUidParams({ ...params, validTo: new Date('2021-01-01T00:00:00Z') })
+        expect(packed).toEqual(packOrderUidParams({ ...params, validTo: 1609459200 }))
+        expect(packed.slice(-8)).toEqual('5fee6600')
+
+        // A date beyond the uint32 range is rejected rather than packed as another timestamp
+        expect(() => packOrderUidParams({ ...params, validTo: new Date('2200-01-01T00:00:00Z') })).toThrow(
+          /invalid order validTo 7258118400/,
+        )
+      }
     })
   })
 
