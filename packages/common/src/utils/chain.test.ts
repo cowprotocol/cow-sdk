@@ -4,6 +4,7 @@ import {
   isBtcChain,
   isEvmChainInfo,
   isNonEvmChainInfo,
+  isStateGasChain,
   EvmChains,
   NonEvmChains,
   SupportedChainId,
@@ -140,4 +141,17 @@ describe('isBtcChain', () => {
   it('should return false for invalid chain', () => {
     expect(isBtcChain(99999)).toBe(false)
   })
+})
+
+describe('isStateGasChain', () => {
+  it.each([SupportedChainId.MAINNET, SupportedChainId.SEPOLIA])('should return true for chain %s', (chainId) => {
+    expect(isStateGasChain(chainId)).toBe(true)
+  })
+
+  it.each([SupportedChainId.GNOSIS_CHAIN, SupportedChainId.AVALANCHE, SupportedChainId.SOLANA])(
+    'should return false for chain %s',
+    (chainId) => {
+      expect(isStateGasChain(chainId)).toBe(false)
+    },
+  )
 })

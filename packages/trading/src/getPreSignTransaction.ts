@@ -1,7 +1,6 @@
 import { ProtocolOptions, SupportedChainId } from '@cowprotocol/sdk-config'
 import { Signer } from '@cowprotocol/sdk-common'
-import { GAS_LIMIT_DEFAULT } from './consts'
-import { calculateGasMargin } from './utils/misc'
+import { calculateGasMargin, getFallbackGasLimit } from './utils/misc'
 import { TradingTransactionParams as TransactionParams } from './types'
 import { getSettlementContract } from './getSettlementContract'
 import { getPreSignCallData } from './getPreSignCallData'
@@ -15,8 +14,8 @@ export async function getPreSignTransaction(
   const contract = getSettlementContract(chainId, signer, options)
   const callData = getPreSignCallData(chainId, orderId, options)
 
-  const gas =
-    (await contract.estimateGas.setPreSignature?.(orderId, true).catch(() => GAS_LIMIT_DEFAULT)) || GAS_LIMIT_DEFAULT
+  const fallbackGas = getFallbackGasLimit(chainId)
+  const gas = (await contract.estimateGas.setPreSignature?.(orderId, true).catch(() => fallbackGas)) || fallbackGas
 
   return {
     ...callData,

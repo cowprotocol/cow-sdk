@@ -123,6 +123,21 @@ describe('getEthFlowTransaction', () => {
     })
   })
 
+  it.each([
+    [SupportedChainId.MAINNET, 360_000],
+    [SupportedChainId.SEPOLIA, 360_000],
+    [SupportedChainId.GNOSIS_CHAIN, 180_000],
+  ])('Should use the fallback gas limit + 20%% on chain %s when gas estimation fails', async (chainId, expected) => {
+    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation()
+    mockContract.estimateGas.createOrder.mockRejectedValue(new Error('Gas estimation failed'))
+    setGlobalAdapter(adapters.viemAdapter)
+
+    const { transaction } = await getEthFlowTransaction(appDataKeccak256, params, chainId)
+
+    expect(+transaction.gasLimit).toBe(expected)
+    consoleErrorSpy.mockRestore()
+  })
+
   it('Transaction value should be equal to sell amount', async () => {
     const adapterNames = Object.keys(adapters) as Array<keyof typeof adapters>
     const results: any[] = []
