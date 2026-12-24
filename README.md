@@ -8,7 +8,7 @@
 
 | Statements                                                                            | Branches                                                                          | Functions                                                                        | Lines                                                                       |
 | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| ![Statements](https://img.shields.io/badge/statements-83.62%25-yellow.svg?style=flat) | ![Branches](https://img.shields.io/badge/branches-84.03%25-yellow.svg?style=flat) | ![Functions](https://img.shields.io/badge/functions-63.82%25-red.svg?style=flat) | ![Lines](https://img.shields.io/badge/lines-86.98%25-yellow.svg?style=flat) |
+| ![Statements](https://img.shields.io/badge/statements-84.23%25-yellow.svg?style=flat) | ![Branches](https://img.shields.io/badge/branches-84.15%25-yellow.svg?style=flat) | ![Functions](https://img.shields.io/badge/functions-66.31%25-red.svg?style=flat) | ![Lines](https://img.shields.io/badge/lines-87.43%25-yellow.svg?style=flat) |
 
 ## Use CoW Protocol
 
