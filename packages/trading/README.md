@@ -8,7 +8,7 @@
 
 | Statements                  | Branches                | Functions                 | Lines             |
 | --------------------------- | ----------------------- | ------------------------- | ----------------- |
-| ![Statements](https://img.shields.io/badge/statements-83.62%25-yellow.svg?style=flat) | ![Branches](https://img.shields.io/badge/branches-84.03%25-yellow.svg?style=flat) | ![Functions](https://img.shields.io/badge/functions-63.82%25-red.svg?style=flat) | ![Lines](https://img.shields.io/badge/lines-86.98%25-yellow.svg?style=flat) |
+| ![Statements](https://img.shields.io/badge/statements-84.23%25-yellow.svg?style=flat) | ![Branches](https://img.shields.io/badge/branches-84.15%25-yellow.svg?style=flat) | ![Functions](https://img.shields.io/badge/functions-66.31%25-red.svg?style=flat) | ![Lines](https://img.shields.io/badge/lines-87.43%25-yellow.svg?style=flat) |
 
 CoW Protocol is intent based, decentralized trading protocol that allows users to trade ERC-20 tokens.
 This SDK makes it easier to interact with CoW Protocol by handling order parameters, calculating amounts, and signing orders.
