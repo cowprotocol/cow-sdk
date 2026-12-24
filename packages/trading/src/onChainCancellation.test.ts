@@ -9,6 +9,7 @@ import {
   OrderClass,
 } from '@cowprotocol/sdk-order-book'
 import { EthFlowContract, SettlementContract } from '@cowprotocol/sdk-common'
+import { SupportedChainId } from '@cowprotocol/sdk-config'
 
 // Mock order data
 const mockEnrichedOrder: EnrichedOrder = {
@@ -30,7 +31,7 @@ const mockEnrichedOrder: EnrichedOrder = {
   signature: '0x',
   creationDate: '2023-01-01T00:00:00.000Z',
   status: OrderStatus.OPEN,
-  class: OrderClass.MARKET,
+  class: OrderClass.LIMIT,
   totalFee: '10000000000000000',
   executedSellAmount: '0',
   executedSellAmountBeforeFees: '0',
@@ -41,7 +42,6 @@ const mockEnrichedOrder: EnrichedOrder = {
 }
 
 const ESTIMATED_GAS = BigInt(125000)
-const FALLBACK_GAS = BigInt(150000)
 const ENCODED_DATA = '0x0abcdef1234567890'
 
 describe('onChainCancellation', () => {
@@ -59,7 +59,7 @@ describe('onChainCancellation', () => {
         },
       } as unknown as EthFlowContract
 
-      const result = await getEthFlowCancellation(mockEthFlowContract, mockEnrichedOrder)
+      const result = await getEthFlowCancellation(mockEthFlowContract, mockEnrichedOrder, SupportedChainId.GNOSIS_CHAIN)
 
       expect(result.estimatedGas).toBe(ESTIMATED_GAS)
       expect(result.transaction).toEqual({
@@ -100,7 +100,7 @@ describe('onChainCancellation', () => {
         },
       } as unknown as EthFlowContract
 
-      await getEthFlowCancellation(mockEthFlowContract, orderWithoutReceiver)
+      await getEthFlowCancellation(mockEthFlowContract, orderWithoutReceiver, SupportedChainId.GNOSIS_CHAIN)
 
       expect(mockEthFlowContract.estimateGas.invalidateOrder).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -109,7 +109,11 @@ describe('onChainCancellation', () => {
       )
     })
 
-    it('should return fallback gas when estimation fails', async () => {
+    it.each([
+      [SupportedChainId.MAINNET, 300_000],
+      [SupportedChainId.SEPOLIA, 300_000],
+      [SupportedChainId.GNOSIS_CHAIN, 150_000],
+    ])('should return fallback gas on chain %s when estimation fails', async (chainId, expected) => {
       const mockEthFlowContract = {
         address: '0xethflow123456789',
         estimateGas: {
@@ -122,10 +126,10 @@ describe('onChainCancellation', () => {
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation()
 
-      const result = await getEthFlowCancellation(mockEthFlowContract, mockEnrichedOrder)
+      const result = await getEthFlowCancellation(mockEthFlowContract, mockEnrichedOrder, chainId)
 
-      expect(result.estimatedGas).toBe(FALLBACK_GAS)
-      expect(result.transaction.gasLimit).toBe('0x249f0') // 150000 in hex
+      expect(result.estimatedGas).toBe(BigInt(expected))
+      expect(+result.transaction.gasLimit).toBe(expected)
       expect(consoleErrorSpy).toHaveBeenCalled()
 
       consoleErrorSpy.mockRestore()
@@ -142,7 +146,7 @@ describe('onChainCancellation', () => {
         },
       } as unknown as EthFlowContract
 
-      const result = await getEthFlowCancellation(mockEthFlowContract, mockEnrichedOrder)
+      const result = await getEthFlowCancellation(mockEthFlowContract, mockEnrichedOrder, SupportedChainId.GNOSIS_CHAIN)
 
       expect(result.estimatedGas).toBe(ESTIMATED_GAS)
     })
@@ -162,7 +166,11 @@ describe('onChainCancellation', () => {
         },
       } as unknown as SettlementContract
 
-      const result = await getSettlementCancellation(mockSettlementContract, mockEnrichedOrder)
+      const result = await getSettlementCancellation(
+        mockSettlementContract,
+        mockEnrichedOrder,
+        SupportedChainId.GNOSIS_CHAIN,
+      )
 
       expect(result.estimatedGas).toBe(ESTIMATED_GAS)
       expect(result.transaction).toEqual({
@@ -175,7 +183,11 @@ describe('onChainCancellation', () => {
       expect(mockSettlementContract.estimateGas.invalidateOrder).toHaveBeenCalledWith(mockEnrichedOrder.uid)
     })
 
-    it('should return fallback gas when estimation fails', async () => {
+    it.each([
+      [SupportedChainId.MAINNET, 300_000],
+      [SupportedChainId.SEPOLIA, 300_000],
+      [SupportedChainId.GNOSIS_CHAIN, 150_000],
+    ])('should return fallback gas on chain %s when estimation fails', async (chainId, expected) => {
       const mockSettlementContract = {
         address: '0xsettlement123456789',
         estimateGas: {
@@ -188,10 +200,10 @@ describe('onChainCancellation', () => {
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation()
 
-      const result = await getSettlementCancellation(mockSettlementContract, mockEnrichedOrder)
+      const result = await getSettlementCancellation(mockSettlementContract, mockEnrichedOrder, chainId)
 
-      expect(result.estimatedGas).toBe(FALLBACK_GAS)
-      expect(result.transaction.gasLimit).toBe('0x249f0') // 150000 in hex
+      expect(result.estimatedGas).toBe(BigInt(expected))
+      expect(+result.transaction.gasLimit).toBe(expected)
       expect(consoleErrorSpy).toHaveBeenCalled()
 
       consoleErrorSpy.mockRestore()
@@ -208,7 +220,11 @@ describe('onChainCancellation', () => {
         },
       } as unknown as SettlementContract
 
-      const result = await getSettlementCancellation(mockSettlementContract, mockEnrichedOrder)
+      const result = await getSettlementCancellation(
+        mockSettlementContract,
+        mockEnrichedOrder,
+        SupportedChainId.GNOSIS_CHAIN,
+      )
 
       expect(result.estimatedGas).toBe(ESTIMATED_GAS)
     })
@@ -226,7 +242,7 @@ describe('onChainCancellation', () => {
         },
       } as unknown as SettlementContract
 
-      await getSettlementCancellation(mockSettlementContract, mockEnrichedOrder)
+      await getSettlementCancellation(mockSettlementContract, mockEnrichedOrder, SupportedChainId.GNOSIS_CHAIN)
 
       expect(mockSettlementContract.interface.encodeFunctionData).toHaveBeenCalledWith('invalidateOrder', [
         mockEnrichedOrder.uid,

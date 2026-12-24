@@ -1,5 +1,108 @@
 # Changelog
 
+## [5.0.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-flash-loans-v5.0.2...sdk-flash-loans-v5.0.3) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.12
+    * @cowprotocol/sdk-app-data bumped to 6.1.5
+    * @cowprotocol/sdk-trading bumped to 3.0.0
+    * @cowprotocol/sdk-order-signing bumped to 1.1.33
+    * @cowprotocol/sdk-order-book bumped to 6.0.0
+    * @cowprotocol/sdk-config bumped to 3.0.1
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.1
+
+## [5.0.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-flash-loans-v5.0.1...sdk-flash-loans-v5.0.2) (2026-12-15)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-trading bumped to 2.8.8
+    * @cowprotocol/sdk-order-signing bumped to 1.1.32
+    * @cowprotocol/sdk-order-book bumped to 5.1.0
+
+## [5.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-flash-loans-v5.0.0...sdk-flash-loans-v5.0.1) (2026-12-09)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-trading bumped to 2.8.7
+    * @cowprotocol/sdk-order-signing bumped to 1.1.31
+    * @cowprotocol/sdk-order-book bumped to 5.0.1
+
+## [5.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-flash-loans-v4.1.7...sdk-flash-loans-v5.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118))
+
+### ✨ Features
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118)) ([b932c2d](https://github.com/cowprotocol/cow-sdk/commit/b932c2d4e28255293a7c434b59d05eb79e86f59a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.11
+    * @cowprotocol/sdk-app-data bumped to 6.1.4
+    * @cowprotocol/sdk-trading bumped to 2.8.6
+    * @cowprotocol/sdk-order-signing bumped to 1.1.30
+    * @cowprotocol/sdk-order-book bumped to 5.0.0
+    * @cowprotocol/sdk-config bumped to 3.0.0
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.27
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.27
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.0
+
+## [4.1.7](https://github.com/cowprotocol/cow-sdk/compare/sdk-flash-loans-v4.1.6...sdk-flash-loans-v4.1.7) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.10
+    * @cowprotocol/sdk-app-data bumped to 6.1.3
+    * @cowprotocol/sdk-trading bumped to 2.8.5
+    * @cowprotocol/sdk-order-signing bumped to 1.1.29
+    * @cowprotocol/sdk-order-book bumped to 4.7.2
+    * @cowprotocol/sdk-config bumped to 2.11.4
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-viem-adapter bumped to 0.3.41
+
+## [4.1.6](https://github.com/cowprotocol/cow-sdk/compare/sdk-flash-loans-v4.1.5...sdk-flash-loans-v4.1.6) (2026-11-24)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.9
+    * @cowprotocol/sdk-app-data bumped to 6.1.2
+    * @cowprotocol/sdk-trading bumped to 2.8.4
+    * @cowprotocol/sdk-order-signing bumped to 1.1.28
+    * @cowprotocol/sdk-order-book bumped to 4.7.1
+    * @cowprotocol/sdk-config bumped to 2.11.3
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.25
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.25
+    * @cowprotocol/sdk-viem-adapter bumped to 0.3.40
+
 ## [4.1.5](https://github.com/cowprotocol/cow-sdk/compare/sdk-flash-loans-v4.1.4...sdk-flash-loans-v4.1.5) (2026-11-16)
 
 

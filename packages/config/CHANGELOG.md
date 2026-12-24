@@ -1,5 +1,37 @@
 # Changelog
 
+## [3.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v3.0.0...sdk-config-v3.0.1) (2026-12-17)
+
+
+### 🐛 Bug Fixes
+
+* **solana:** use Solscan as the Solana block explorer ([#1110](https://github.com/cowprotocol/cow-sdk/issues/1110)) ([36059c4](https://github.com/cowprotocol/cow-sdk/commit/36059c4828ea385da14f2067c312d8206c4e1bf9))
+
+## [3.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v2.11.4...sdk-config-v3.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118))
+
+### ✨ Features
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118)) ([b932c2d](https://github.com/cowprotocol/cow-sdk/commit/b932c2d4e28255293a7c434b59d05eb79e86f59a))
+
+## [2.11.4](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v2.11.3...sdk-config-v2.11.4) (2026-11-30)
+
+
+### 🐛 Bug Fixes
+
+* mark Solana and Robinhood as available chains ([#1114](https://github.com/cowprotocol/cow-sdk/issues/1114)) ([129906e](https://github.com/cowprotocol/cow-sdk/commit/129906e26f1d673a34a8b8a139f5c67e58b18268))
+
+## [2.11.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v2.11.2...sdk-config-v2.11.3) (2026-11-24)
+
+
+### 🐛 Bug Fixes
+
+* **robinhood:** update Robinhood chain explorer name to Robinscan ([#1108](https://github.com/cowprotocol/cow-sdk/issues/1108)) ([97cf803](https://github.com/cowprotocol/cow-sdk/commit/97cf803c2f3cf337688ab60f9ccf9257b3d44b9c))
+
 ## [2.11.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-config-v2.11.1...sdk-config-v2.11.2) (2026-11-04)
 
 

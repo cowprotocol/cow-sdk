@@ -31,6 +31,25 @@ describe('Near Intents Utils', () => {
       })
     })
 
+    it('should adapt a Robinhood native token (1Click blockchain "hood")', () => {
+      const tokenResponse: TokenResponse = {
+        assetId: 'nep141:hood.omft.near',
+        decimals: 18,
+        blockchain: TokenResponse.blockchain.HOOD,
+        symbol: 'ETH',
+        price: 1659.48,
+        priceUpdatedAt: '2026-11-30T13:25:31.629Z',
+      }
+
+      expect(adaptToken(tokenResponse)).toStrictEqual({
+        chainId: SupportedChainId.ROBINHOOD,
+        decimals: 18,
+        address: EVM_NATIVE_CURRENCY_ADDRESS,
+        name: 'ETH',
+        symbol: 'ETH',
+      })
+    })
+
     it('should adapt a token with contractAddress', () => {
       const tokenResponse: TokenResponse = {
         assetId: 'nep141:eth-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48.omft.near',

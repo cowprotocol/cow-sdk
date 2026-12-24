@@ -6,8 +6,7 @@ import {
 import { calculateUniqueOrderId } from './calculateUniqueOrderId'
 import { getOrderToSign } from './getOrderToSign'
 import { SupportedChainId, BARN_ETH_FLOW_ADDRESSES, ETH_FLOW_ADDRESSES, ProtocolOptions } from '@cowprotocol/sdk-config'
-import { GAS_LIMIT_DEFAULT } from './consts'
-import { adjustEthFlowOrderParams, calculateGasMargin } from './utils/misc'
+import { adjustEthFlowOrderParams, calculateGasMargin, getFallbackGasLimit } from './utils/misc'
 import {
   getGlobalAdapter,
   Signer,
@@ -81,9 +80,9 @@ export async function getEthFlowTransaction(
         .catch((error: unknown) => {
           console.error(error)
 
-          return GAS_LIMIT_DEFAULT
+          return getFallbackGasLimit(chainId)
         })
-    : GAS_LIMIT_DEFAULT
+    : getFallbackGasLimit(chainId)
 
   const data = contract.interface.encodeFunctionData('createOrder', [ethOrderParams])
 

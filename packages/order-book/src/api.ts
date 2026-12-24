@@ -16,6 +16,7 @@ import {
   CompetitionOrderStatus,
   NativePriceResponse,
   Order,
+  OrderByUidResult,
   OrderCreation,
   OrderQuoteRequest,
   OrderQuoteResponse,
@@ -27,8 +28,11 @@ import {
 } from './generated'
 import { DEFAULT_BACKOFF_OPTIONS, DEFAULT_LIMITER_OPTIONS, FetchParams, OrderBookApiError, request } from './request'
 import { transformOrder } from './transformOrder'
-import { EnrichedOrder, SolanaOrderCreation, SolanaQuoteResponse } from './types'
+import { EnrichedOrder, EnrichedOrderByUidResult, SolanaOrderCreation, SolanaQuoteResponse } from './types'
 import { OrderCancellations } from './signingSchemes'
+
+/** The most UIDs the order book accepts in one `POST /api/v1/orders/by_uids` request. */
+const MAX_UIDS_PER_REQUEST = 128
 
 const PROD_BASE_URL = 'https://api.cow.fi'
 const STAGING_BASE_URL = 'https://barn.api.cow.fi'
@@ -48,7 +52,6 @@ export const ORDER_BOOK_PROD_CONFIG: ApiBaseUrls = {
   [SupportedChainId.POLYGON]: `${PROD_BASE_URL}/polygon`,
   [SupportedChainId.AVALANCHE]: `${PROD_BASE_URL}/avalanche`,
   [SupportedChainId.BNB]: `${PROD_BASE_URL}/bnb`,
-  [SupportedChainId.LINEA]: `${PROD_BASE_URL}/linea`,
   [SupportedChainId.PLASMA]: `${PROD_BASE_URL}/plasma`,
   [SupportedChainId.INK]: `${PROD_BASE_URL}/ink`,
   [SupportedChainId.ROBINHOOD]: `${PROD_BASE_URL}/robinhood`,
@@ -67,7 +70,6 @@ export const ORDER_BOOK_STAGING_CONFIG: ApiBaseUrls = {
   [SupportedChainId.POLYGON]: `${STAGING_BASE_URL}/polygon`,
   [SupportedChainId.AVALANCHE]: `${STAGING_BASE_URL}/avalanche`,
   [SupportedChainId.BNB]: `${STAGING_BASE_URL}/bnb`,
-  [SupportedChainId.LINEA]: `${STAGING_BASE_URL}/linea`,
   [SupportedChainId.PLASMA]: `${STAGING_BASE_URL}/plasma`,
   [SupportedChainId.INK]: `${STAGING_BASE_URL}/ink`,
   [SupportedChainId.ROBINHOOD]: `${STAGING_BASE_URL}/robinhood`,
@@ -88,7 +90,6 @@ export const ORDER_BOOK_PARTNER_PROD_CONFIG: ApiBaseUrls = {
   [SupportedChainId.POLYGON]: `${PARTNER_PROD_BASE_URL}/polygon`,
   [SupportedChainId.AVALANCHE]: `${PARTNER_PROD_BASE_URL}/avalanche`,
   [SupportedChainId.BNB]: `${PARTNER_PROD_BASE_URL}/bnb`,
-  [SupportedChainId.LINEA]: `${PARTNER_PROD_BASE_URL}/linea`,
   [SupportedChainId.PLASMA]: `${PARTNER_PROD_BASE_URL}/plasma`,
   [SupportedChainId.INK]: `${PARTNER_PROD_BASE_URL}/ink`,
   [SupportedChainId.ROBINHOOD]: `${PARTNER_PROD_BASE_URL}/robinhood`,
@@ -109,7 +110,6 @@ export const ORDER_BOOK_PARTNER_STAGING_CONFIG: ApiBaseUrls = {
   [SupportedChainId.POLYGON]: `${PARTNER_STAGING_BASE_URL}/polygon`,
   [SupportedChainId.AVALANCHE]: `${PARTNER_STAGING_BASE_URL}/avalanche`,
   [SupportedChainId.BNB]: `${PARTNER_STAGING_BASE_URL}/bnb`,
-  [SupportedChainId.LINEA]: `${PARTNER_STAGING_BASE_URL}/linea`,
   [SupportedChainId.PLASMA]: `${PARTNER_STAGING_BASE_URL}/plasma`,
   [SupportedChainId.INK]: `${PARTNER_STAGING_BASE_URL}/ink`,
   [SupportedChainId.ROBINHOOD]: `${PARTNER_STAGING_BASE_URL}/robinhood`,
@@ -307,6 +307,38 @@ export class OrderBookApi {
   }
 
   /**
+   * Get several orders by their unique identifiers in as few requests as possible.
+   *
+   * The UIDs are sent in batches of 128, the order book's limit per request.
+   *
+   * **NOTE**: Orders the order book does not know are missing from the result, and the result
+   * is not in the order of `orderUids`.
+   * @param orderUids The unique identifiers of the orders.
+   * @param contextOverride Optional context override for this request.
+   * @returns For each order found, either `{ order }` or `{ error: { uid, description } }`.
+   */
+  getOrdersByUids(orderUids: UID[], contextOverride: PartialApiContext = {}): Promise<Array<EnrichedOrderByUidResult>> {
+    const batches: UID[][] = []
+    for (let i = 0; i < orderUids.length; i += MAX_UIDS_PER_REQUEST) {
+      batches.push(orderUids.slice(i, i + MAX_UIDS_PER_REQUEST))
+    }
+    // One limiter for all batches: with `limiterOpts` in the override, each fetch would otherwise get its own
+    const rateLimiter = this.getRateLimiter(contextOverride)
+
+    return Promise.all(
+      batches.map((batch) =>
+        this.fetch<Array<OrderByUidResult>>(
+          { path: '/api/v1/orders/by_uids', method: 'POST', body: batch },
+          contextOverride,
+          rateLimiter,
+        ),
+      ),
+    ).then((responses) =>
+      responses.flat().map((item) => ('order' in item ? { order: transformOrder(item.order) } : item)),
+    )
+  }
+
+  /**
    * Get the order status while open
    */
   getOrderCompetitionStatus(orderUid: UID, contextOverride: PartialApiContext = {}): Promise<CompetitionOrderStatus> {
@@ -447,13 +479,13 @@ export class OrderBookApi {
    * @param appDataHash `bytes32` hash of the app data
    * @param fullAppData Full app data to be uploaded
    * @param contextOverride Optional context override for this request.
-   * @returns The string encoding of the full app data that was uploaded.
+   * @returns The `appDataHash` the full app data was registered under.
    */
   uploadAppData(
     appDataHash: AppDataHash,
     fullAppData: string,
     contextOverride: PartialApiContext = {},
-  ): Promise<AppDataObject> {
+  ): Promise<AppDataHash> {
     return this.fetch(
       { path: `/api/v1/app_data/${appDataHash}`, method: 'PUT', body: { fullAppData } },
       contextOverride,
@@ -518,17 +550,30 @@ export class OrderBookApi {
   }
 
   /**
+   * Get the rate limiter for a request: a new one when the override sets `limiterOpts`, else the instance's.
+   * @param contextOverride Optional context override for this request.
+   * @returns The rate limiter to use.
+   */
+  private getRateLimiter(contextOverride: PartialApiContext): RateLimiter {
+    return contextOverride.limiterOpts ? new RateLimiter(contextOverride.limiterOpts) : this.rateLimiter
+  }
+
+  /**
    * Make a request to the API.
    * @param params The parameters for the request.
    * @param contextOverride Optional context override for this request.
+   * @param rateLimiter The rate limiter to use, for requests that must share one.
    * @returns The response from the API.
    */
-  private fetch<T>(params: FetchParams, contextOverride: PartialApiContext = {}): Promise<T> {
+  private fetch<T>(
+    params: FetchParams,
+    contextOverride: PartialApiContext = {},
+    rateLimiter = this.getRateLimiter(contextOverride),
+  ): Promise<T> {
     const context = this.getContextWithOverride(contextOverride)
     const { chainId, backoffOpts: _backoffOpts, apiKey, bearerToken } = context
     const baseUrl = this.getApiBaseUrls(context)[chainId]
     const backoffOpts = _backoffOpts || DEFAULT_BACKOFF_OPTIONS
-    const rateLimiter = contextOverride.limiterOpts ? new RateLimiter(contextOverride.limiterOpts) : this.rateLimiter
     const additionalHeaders = {
       ...(bearerToken ? { Authorization: `Bearer ${bearerToken}` } : undefined),
       ...(apiKey ? { 'X-API-Key': apiKey } : undefined),

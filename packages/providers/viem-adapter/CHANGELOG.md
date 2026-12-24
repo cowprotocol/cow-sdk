@@ -1,5 +1,50 @@
 # Changelog
 
+## [1.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-viem-adapter-v1.0.0...sdk-viem-adapter-v1.0.1) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.12
+
+## [1.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-viem-adapter-v0.3.41...sdk-viem-adapter-v1.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118))
+
+### ✨ Features
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118)) ([b932c2d](https://github.com/cowprotocol/cow-sdk/commit/b932c2d4e28255293a7c434b59d05eb79e86f59a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.11
+
+## [0.3.41](https://github.com/cowprotocol/cow-sdk/compare/sdk-viem-adapter-v0.3.40...sdk-viem-adapter-v0.3.41) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.10
+
+## [0.3.40](https://github.com/cowprotocol/cow-sdk/compare/sdk-viem-adapter-v0.3.39...sdk-viem-adapter-v0.3.40) (2026-11-24)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.9
+
 ## [0.3.39](https://github.com/cowprotocol/cow-sdk/compare/sdk-viem-adapter-v0.3.38...sdk-viem-adapter-v0.3.39) (2026-11-04)
 
 

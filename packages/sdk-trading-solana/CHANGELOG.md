@@ -1,5 +1,112 @@
 # Changelog
 
+## [3.2.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v3.1.0...sdk-trading-solana-v3.2.0) (2026-12-22)
+
+
+### ✨ Features
+
+* **solana:** deduct the partner fee from the signed swap amounts ([#1137](https://github.com/cowprotocol/cow-sdk/issues/1137)) ([ee8d89f](https://github.com/cowprotocol/cow-sdk/commit/ee8d89ffceb1bfdf397aaf06e134b96684009118))
+
+## [3.1.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v3.0.3...sdk-trading-solana-v3.1.0) (2026-12-17)
+
+
+### ✨ Features
+
+* **solana:** let callers size the compute unit fallback to their bundle ([#1119](https://github.com/cowprotocol/cow-sdk/issues/1119)) ([958c4e6](https://github.com/cowprotocol/cow-sdk/commit/958c4e668b578bc7130a19fb58a993d12448b5f1))
+
+
+### 🐛 Bug Fixes
+
+* **solana:** use Solscan as the Solana block explorer ([#1110](https://github.com/cowprotocol/cow-sdk/issues/1110)) ([36059c4](https://github.com/cowprotocol/cow-sdk/commit/36059c4828ea385da14f2067c312d8206c4e1bf9))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.5
+    * @cowprotocol/sdk-common bumped to 0.14.12
+    * @cowprotocol/sdk-config bumped to 3.0.1
+    * @cowprotocol/sdk-order-book bumped to 6.0.0
+    * @cowprotocol/sdk-trading bumped to 3.0.0
+
+## [3.0.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v3.0.2...sdk-trading-solana-v3.0.3) (2026-12-15)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.1.0
+    * @cowprotocol/sdk-trading bumped to 2.8.8
+
+## [3.0.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v3.0.1...sdk-trading-solana-v3.0.2) (2026-12-09)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.0.1
+    * @cowprotocol/sdk-trading bumped to 2.8.7
+
+## [3.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v3.0.0...sdk-trading-solana-v3.0.1) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.4
+    * @cowprotocol/sdk-common bumped to 0.14.11
+    * @cowprotocol/sdk-config bumped to 3.0.0
+    * @cowprotocol/sdk-order-book bumped to 5.0.0
+    * @cowprotocol/sdk-trading bumped to 2.8.6
+
+## [3.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v2.2.2...sdk-trading-solana-v3.0.0) (2026-12-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* **solana:** link an on-chain order to its quote with a memo ([#1111](https://github.com/cowprotocol/cow-sdk/issues/1111))
+
+### ✨ Features
+
+* **solana:** link an on-chain order to its quote with a memo ([#1111](https://github.com/cowprotocol/cow-sdk/issues/1111)) ([71a3a83](https://github.com/cowprotocol/cow-sdk/commit/71a3a837686242060a95fa882fd03ff7f098feeb))
+
+## [2.2.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v2.2.1...sdk-trading-solana-v2.2.2) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.3
+    * @cowprotocol/sdk-common bumped to 0.14.10
+    * @cowprotocol/sdk-config bumped to 2.11.4
+    * @cowprotocol/sdk-order-book bumped to 4.7.2
+    * @cowprotocol/sdk-trading bumped to 2.8.5
+
+## [2.2.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v2.2.0...sdk-trading-solana-v2.2.1) (2026-11-24)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.2
+    * @cowprotocol/sdk-common bumped to 0.14.9
+    * @cowprotocol/sdk-config bumped to 2.11.3
+    * @cowprotocol/sdk-order-book bumped to 4.7.1
+    * @cowprotocol/sdk-trading bumped to 2.8.4
+
+## [2.2.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v2.1.0...sdk-trading-solana-v2.2.0) (2026-11-23)
+
+
+### ✨ Features
+
+* **solana:** add ReclaimOrder instruction to the trading sdk ([#1106](https://github.com/cowprotocol/cow-sdk/issues/1106)) ([c20d290](https://github.com/cowprotocol/cow-sdk/commit/c20d290b41b53494ada249bff37910c279772c96))
+
 ## [2.1.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-trading-solana-v2.0.0...sdk-trading-solana-v2.1.0) (2026-11-18)
 
 

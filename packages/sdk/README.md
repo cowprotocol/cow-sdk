@@ -17,10 +17,10 @@ The SDK supports all CoW Protocol enabled networks:
 - **Polygon** (137) - `SupportedChainId.POLYGON`
 - **Avalanche** (43114) - `SupportedChainId.AVALANCHE`
 - **BNB** (56) - `SupportedChainId.BNB`
-- **Linea** (59144) - `SupportedChainId.LINEA`
 - **Plasma** (9745) - `SupportedChainId.PLASMA`
 - **Ink** (57073) - `SupportedChainId.INK`
-- **Robinhood Chain** (4663) - `SupportedChainId.ROBINHOOD` (coming soon)
+- **Robinhood Chain** (4663) - `SupportedChainId.ROBINHOOD`
+- **Solana** (1000000001) - `SupportedChainId.SOLANA` (via [`@cowprotocol/sdk-trading-solana`](https://github.com/cowprotocol/cow-sdk/tree/main/packages/sdk-trading-solana/README.md))
 - **Sepolia** (11155111) - `SupportedChainId.SEPOLIA` (Testnet)
 
 ## 🔗 **Related Resources**

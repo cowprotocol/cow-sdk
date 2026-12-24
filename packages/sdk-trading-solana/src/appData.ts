@@ -22,6 +22,7 @@ export interface BuildSolanaAppDataParams {
   orderClass: latest.OrderClass['orderClass']
   /** Recorded in the doc's `quote` metadata; omitted when the slippage isn't known yet. */
   slippageBps?: number
+  partnerFee?: latest.PartnerFee
 }
 
 /**
@@ -47,16 +48,16 @@ export async function getSolanaAppDataInfo(doc: LatestAppDataDocVersion): Promis
 
 /**
  * The Solana counterpart of `buildAppData` in `@cowprotocol/sdk-trading`: the same doc (app code, slippage,
- * order class, default UTM unless the caller sets its own) with `advancedParams` merged on top.
- * Partner fees are left out, since no Solana component charges them yet.
+ * order class, partner fee and default UTM unless the caller sets its own) with `advancedParams` merged on top.
  */
 export async function buildSolanaAppData(
-  { appCode, orderClass, slippageBps }: BuildSolanaAppDataParams,
+  { appCode, orderClass, slippageBps, partnerFee }: BuildSolanaAppDataParams,
   advancedParams?: AppDataParams,
 ): Promise<SolanaAppDataInfo> {
   const baseMetadata = {
     ...(slippageBps !== undefined ? { quote: { slippageBips: slippageBps } } : undefined),
     orderClass: { orderClass },
+    ...(partnerFee && !advancedParams?.metadata?.partnerFee ? { partnerFee } : undefined),
     ...(advancedParams?.metadata?.utm ? undefined : { utm: getDefaultUtmParams() }),
   }
 

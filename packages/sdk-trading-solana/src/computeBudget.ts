@@ -21,11 +21,34 @@ export const DEFAULT_MAX_PRIORITY_FEE_LAMPORTS = 5_000
 
 /**
  * Compute units budgeted when the bundle cannot be simulated. Covers the heaviest of 200 sampled
- * creations (26,248 units) together with the wallet guard instructions appended to it (15,234).
+ * creations (26,248 units) together with the wallet guard instructions appended to it (15,234), so a
+ * longer bundle needs its own {@link ResolveSolanaComputeBudgetParams.fallbackUnitLimit}.
  */
 export const FALLBACK_COMPUTE_UNIT_LIMIT = 60_000
 
 const MAX_COMPUTE_UNIT_LIMIT = 1_400_000
+
+// What the runtime grants a non-builtin instruction; a builtin gets 3,000, so this only over-budgets.
+const RUNTIME_DEFAULT_UNITS_PER_INSTRUCTION = 200_000
+
+/**
+ * An upper bound on the units the runtime would grant `instructionCount` instructions had the
+ * transaction set no limit of its own, capped at 1,400,000. Every instruction counts as non-builtin,
+ * which a count alone cannot tell apart from a builtin one.
+ *
+ * For a bundle that cannot be sized: capped below what it consumes it fails on-chain after the user
+ * has signed, and budgeted this high it pays the whole priority-fee ceiling at a low price per unit,
+ * which validators rank last.
+ */
+export function getRuntimeDefaultComputeUnitLimit(instructionCount: number): number {
+  return clampUnitLimit(Math.max(1, Math.floor(instructionCount)) * RUNTIME_DEFAULT_UNITS_PER_INSTRUCTION)
+}
+
+// `resolveSolanaComputeBudget` divides the fee ceiling by the limit: left above the cap it underpays
+// the ceiling the runtime holds it to, and at zero it has no price at all.
+function clampUnitLimit(units: number): number {
+  return Math.min(Math.max(1, units), MAX_COMPUTE_UNIT_LIMIT)
+}
 
 const DEFAULT_RPC_TIMEOUT_MS = 3_000
 
@@ -57,6 +80,12 @@ export interface ResolveSolanaComputeBudgetParams {
   maxPriorityFeeLamports?: number
   /** How long each lookup may take before its fallback is used, in ms. Defaults to 3,000. */
   rpcTimeoutMs?: number
+  /**
+   * Units budgeted when the bundle cannot be simulated, capped at 1,400,000. Defaults to
+   * {@link FALLBACK_COMPUTE_UNIT_LIMIT}, which fits one order creation; a longer bundle should pass
+   * {@link getRuntimeDefaultComputeUnitLimit} of its instruction count.
+   */
+  fallbackUnitLimit?: number
 }
 
 /** Lamports the priority fee of a transaction carrying `budget` costs its fee payer. */
@@ -88,10 +117,10 @@ export function buildComputeBudgetInstructions({
  * the price from what recent blocks actually paid, and the two together held under
  * `maxPriorityFeeLamports` so the order book accepts the placement.
  *
- * Falls back to {@link FALLBACK_COMPUTE_UNIT_LIMIT} and to
- * {@link DEFAULT_COMPUTE_UNIT_PRICE_MICRO_LAMPORTS} when a lookup fails or outlasts `rpcTimeoutMs` —
- * an unpriced budget is still worth setting, since it is what stops the wallet from setting one, and
- * a hung RPC must not hold up the signature it runs ahead of.
+ * Falls back to `fallbackUnitLimit` and to {@link DEFAULT_COMPUTE_UNIT_PRICE_MICRO_LAMPORTS} when a
+ * lookup fails or outlasts `rpcTimeoutMs` — an unpriced budget is still worth setting, since it is
+ * what stops the wallet from setting one, and a hung RPC must not hold up the signature it runs
+ * ahead of.
  *
  * Costs two concurrent RPC calls, so resolve a budget before taking the blockhash the user's signing
  * window is counted from.
@@ -104,13 +133,15 @@ export async function resolveSolanaComputeBudget(
     unitPriceMicroLamports,
     maxPriorityFeeLamports,
     rpcTimeoutMs,
+    fallbackUnitLimit,
   }: ResolveSolanaComputeBudgetParams,
 ): Promise<SolanaComputeBudget> {
   const maxPriorityFee = maxPriorityFeeLamports ?? DEFAULT_MAX_PRIORITY_FEE_LAMPORTS
   const timeoutMs = rpcTimeoutMs ?? DEFAULT_RPC_TIMEOUT_MS
+  const fallbackLimit = clampUnitLimit(fallbackUnitLimit ?? FALLBACK_COMPUTE_UNIT_LIMIT)
 
   const [unitLimit, price] = await Promise.all([
-    withTimeout(simulateUnitLimit(connection, instructions, feePayer), timeoutMs, FALLBACK_COMPUTE_UNIT_LIMIT),
+    withTimeout(simulateUnitLimit(connection, instructions, feePayer, fallbackLimit), timeoutMs, fallbackLimit),
     unitPriceMicroLamports ??
       withTimeout(
         fetchUnitPrice(connection, instructions, feePayer),
@@ -128,6 +159,7 @@ async function simulateUnitLimit(
   connection: Connection,
   instructions: TransactionInstruction[],
   feePayer: PublicKey,
+  fallbackUnitLimit: number,
 ): Promise<number> {
   try {
     // Without a limit of its own the simulation is capped at the runtime default and reports that cap
@@ -143,11 +175,11 @@ async function simulateUnitLimit(
       replaceRecentBlockhash: true,
     })
 
-    if (value.err || !value.unitsConsumed) return FALLBACK_COMPUTE_UNIT_LIMIT
+    if (value.err || !value.unitsConsumed) return fallbackUnitLimit
 
-    return Math.min(Math.ceil(value.unitsConsumed * SIMULATED_UNITS_MARGIN) + WALLET_GUARD_UNITS, MAX_COMPUTE_UNIT_LIMIT)
+    return clampUnitLimit(Math.ceil(value.unitsConsumed * SIMULATED_UNITS_MARGIN) + WALLET_GUARD_UNITS)
   } catch {
-    return FALLBACK_COMPUTE_UNIT_LIMIT
+    return fallbackUnitLimit
   }
 }
 

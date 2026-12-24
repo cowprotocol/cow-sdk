@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.14.12](https://github.com/cowprotocol/cow-sdk/compare/sdk-common-v0.14.11...sdk-common-v0.14.12) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-config bumped to 3.0.1
+
+## [0.14.11](https://github.com/cowprotocol/cow-sdk/compare/sdk-common-v0.14.10...sdk-common-v0.14.11) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-config bumped to 3.0.0
+
+## [0.14.10](https://github.com/cowprotocol/cow-sdk/compare/sdk-common-v0.14.9...sdk-common-v0.14.10) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-config bumped to 2.11.4
+
+## [0.14.9](https://github.com/cowprotocol/cow-sdk/compare/sdk-common-v0.14.8...sdk-common-v0.14.9) (2026-11-24)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-config bumped to 2.11.3
+
 ## [0.14.8](https://github.com/cowprotocol/cow-sdk/compare/sdk-common-v0.14.7...sdk-common-v0.14.8) (2026-11-04)
 
 

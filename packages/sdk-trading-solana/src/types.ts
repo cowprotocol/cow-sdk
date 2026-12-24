@@ -1,4 +1,5 @@
 import { PublicKey, PublicKeyInitData, TransactionInstruction } from '@solana/web3.js'
+import type { cowAppDataLatestScheme as latest } from '@cowprotocol/sdk-app-data'
 import type { CowEnv } from '@cowprotocol/sdk-config'
 import type { OrderKind, PriceQuality, SolanaQuoteCosts } from '@cowprotocol/sdk-order-book'
 
@@ -20,6 +21,9 @@ export interface SolanaQuoteParameters {
   validForSeconds?: number
   /** Slippage tolerance to sign, in basis points. Defaults to the one the quote reports. */
   slippageBps?: number
+  /** Recipients are base58 Solana addresses. Only a `volumeBps` fee is deducted from the signed amounts.
+   * Overridden by `advancedSettings.appData.metadata.partnerFee`. */
+  partnerFee?: latest.PartnerFee
   /** Identifies the integrator in the order's app-data doc. Overridden by `advancedSettings.appData.appCode`. */
   appCode: string
   /** Token program owning `sellMint`'s accounts (classic SPL Token vs Token-2022). Required: the
@@ -51,6 +55,6 @@ export interface SolanaQuote {
   costs?: SolanaQuoteCosts
 }
 
-/** Signs and submits a `CreateOrder` instruction; supplied by the caller since this SDK has no bound
- * Solana wallet/signer (unlike the EVM adapter). */
-export type SolanaSignAndSend = (instruction: TransactionInstruction) => Promise<{ signature: string }>
+/** Signs and submits an order creation as one transaction, carrying `instructions` in the order given;
+ * supplied by the caller since this SDK has no bound Solana wallet/signer (unlike the EVM adapter). */
+export type SolanaSignAndSend = (instructions: TransactionInstruction[]) => Promise<{ signature: string }>

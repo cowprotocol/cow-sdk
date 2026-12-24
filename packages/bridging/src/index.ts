@@ -11,8 +11,9 @@ export { getCrossChainOrder } from './BridgingSdk/getCrossChainOrder'
 export { AcrossBridgeProvider } from './providers/across/AcrossBridgeProvider'
 export type { AcrossQuoteResult, AcrossBridgeProviderOptions } from './providers/across/AcrossBridgeProvider'
 
+// Read-only: resolves orders already bridged through Bungee, no longer quotes
 export { BungeeBridgeProvider } from './providers/bungee/BungeeBridgeProvider'
-export type { BungeeQuoteResult, BungeeBridgeProviderOptions } from './providers/bungee/BungeeBridgeProvider'
+export type { BungeeBridgeProviderOptions } from './providers/bungee/BungeeBridgeProvider'
 
 export { NearIntentsBridgeProvider } from './providers/near-intents/NearIntentsBridgeProvider'
 

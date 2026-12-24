@@ -1,5 +1,61 @@
 # Changelog
 
+## [6.1.5](https://github.com/cowprotocol/cow-sdk/compare/sdk-app-data-v6.1.4...sdk-app-data-v6.1.5) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.12
+  * devDependencies
+    * @cowprotocol/sdk-config bumped to 3.0.1
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.1
+
+## [6.1.4](https://github.com/cowprotocol/cow-sdk/compare/sdk-app-data-v6.1.3...sdk-app-data-v6.1.4) (2026-12-02)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.11
+  * devDependencies
+    * @cowprotocol/sdk-config bumped to 3.0.0
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.27
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.27
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.0
+
+## [6.1.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-app-data-v6.1.2...sdk-app-data-v6.1.3) (2026-11-30)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.10
+  * devDependencies
+    * @cowprotocol/sdk-config bumped to 2.11.4
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-viem-adapter bumped to 0.3.41
+
+## [6.1.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-app-data-v6.1.1...sdk-app-data-v6.1.2) (2026-11-24)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.14.9
+  * devDependencies
+    * @cowprotocol/sdk-config bumped to 2.11.3
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.25
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.25
+    * @cowprotocol/sdk-viem-adapter bumped to 0.3.40
+
 ## [6.1.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-app-data-v6.1.0...sdk-app-data-v6.1.1) (2026-11-04)
 
 

@@ -20,7 +20,6 @@ export const AAVE_POOL_ADDRESS: Record<SupportedChainId, string> = {
   [SupportedChainId.AVALANCHE]: '0x794a61358D6845594F94dc1DB02A252b5b4814aD',
   [SupportedChainId.BNB]: '0x6807dc923806fE8Fd134338EABCA509979a7e0cB',
   [SupportedChainId.POLYGON]: '0x794a61358D6845594F94dc1DB02A252b5b4814aD',
-  [SupportedChainId.LINEA]: '0xc47b8C00b0f69a36fa203Ffeac0334874574a8Ac',
   [SupportedChainId.PLASMA]: '0x925a2A7214Ed92428B5b1B090F80b25700095e12',
   [SupportedChainId.INK]: '0x2816cf15F6d2A220E789aA011D5EE4eB6c47FEbA',
   [SupportedChainId.ROBINHOOD]: '',
@@ -60,7 +59,6 @@ export const AAVE_ADAPTER_FACTORY_STAGING: Record<SupportedChainId, string> = {
   [SupportedChainId.AVALANCHE]: '',
   [SupportedChainId.BNB]: '',
   [SupportedChainId.POLYGON]: '',
-  [SupportedChainId.LINEA]: '',
   [SupportedChainId.PLASMA]: '',
   [SupportedChainId.INK]: '',
   [SupportedChainId.ROBINHOOD]: '',
@@ -76,7 +74,6 @@ const AAVE_COLLATERAL_SWAP_ADAPTER_HOOK_STAGING: Record<SupportedChainId, string
   [SupportedChainId.AVALANCHE]: '',
   [SupportedChainId.BNB]: '',
   [SupportedChainId.POLYGON]: '',
-  [SupportedChainId.LINEA]: '',
   [SupportedChainId.PLASMA]: '',
   [SupportedChainId.INK]: '',
   [SupportedChainId.ROBINHOOD]: '',
@@ -91,7 +88,6 @@ const AAVE_DEBT_SWAP_ADAPTER_HOOK_STAGING: Record<SupportedChainId, string> = {
   [SupportedChainId.AVALANCHE]: '',
   [SupportedChainId.BNB]: '',
   [SupportedChainId.POLYGON]: '',
-  [SupportedChainId.LINEA]: '',
   [SupportedChainId.PLASMA]: '',
   [SupportedChainId.INK]: '',
   [SupportedChainId.ROBINHOOD]: '',
@@ -106,7 +102,6 @@ const AAVE_REPAY_COLLATERAL_ADAPTER_HOOK_STAGING: Record<SupportedChainId, strin
   [SupportedChainId.AVALANCHE]: '',
   [SupportedChainId.BNB]: '',
   [SupportedChainId.POLYGON]: '',
-  [SupportedChainId.LINEA]: '',
   [SupportedChainId.PLASMA]: '',
   [SupportedChainId.INK]: '',
   [SupportedChainId.ROBINHOOD]: '',
@@ -123,6 +118,15 @@ export const AAVE_HOOK_ADAPTER_PER_TYPE_STAGING: Record<AaveFlashLoanType, Recor
 export const DEFAULT_HOOK_GAS_LIMIT = {
   pre: 300_000n,
   post: 600_000n,
+}
+
+/**
+ * Defaults for chains where `isStateGasChain` is true.
+ * About 20% above the highest need measured by replaying mainnet settlements with EIP-8037 pricing (978k pre, 1.27M post).
+ */
+export const STATE_GAS_DEFAULT_HOOK_GAS_LIMIT = {
+  pre: 1_200_000n,
+  post: 1_500_000n,
 }
 
 export const PERCENT_SCALE = 10_000

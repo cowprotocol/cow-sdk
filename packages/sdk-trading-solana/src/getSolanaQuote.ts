@@ -19,6 +19,7 @@ import { resolveSolanaSlippageSuggestion } from './resolveSlippageSuggestion'
 import { isNativeSolMint, toSplMint } from './splMint'
 import { getSolanaSettlementProgramId } from './statePda'
 import { SolanaQuote, SolanaQuoteParameters } from './types'
+import { getPartnerFeeBps } from '@cowprotocol/sdk-trading'
 import type { QuoteResults, SwapAdvancedSettings, TradeParameters } from '@cowprotocol/sdk-trading'
 
 const DEFAULT_VALID_FOR_SECONDS = 30 * 60
@@ -69,10 +70,11 @@ export async function getSolanaQuote(
   const orderBookApi = options.orderBookApi ?? new OrderBookApi(apiContext)
 
   const advancedAppData = options.advancedSettings?.appData
+  const partnerFee = advancedAppData?.metadata?.partnerFee ?? params.partnerFee
   // Quoted before the slippage is resolved, so the doc can only carry the caller's own tolerance here. The
   // order book checks the document against its hash but does not tie it to the order placed later.
   const quoteAppDataInfo = await buildSolanaAppData(
-    { appCode, orderClass: 'market', slippageBps: slippageBpsOverride },
+    { appCode, orderClass: 'market', slippageBps: slippageBpsOverride, partnerFee },
     advancedAppData,
   )
 
@@ -106,13 +108,15 @@ export async function getSolanaQuote(
   const appDataInfo =
     slippageBpsOverride !== undefined
       ? quoteAppDataInfo
-      : await buildSolanaAppData({ appCode, orderClass: 'market', slippageBps: signedSlippageBps }, advancedAppData)
+      : await buildSolanaAppData(
+          { appCode, orderClass: 'market', slippageBps: signedSlippageBps, partnerFee },
+          advancedAppData,
+        )
 
   const amountsAndCosts = getSolanaQuoteAmountsAndCosts({
     quoteResponse,
     slippagePercentBps: signedSlippageBps,
-    // TODO: implement partner fees
-    partnerFeeBps: 0,
+    partnerFeeBps: getPartnerFeeBps(partnerFee) ?? 0,
   })
 
   const intent: SolanaOrderIntent = {
@@ -168,6 +172,7 @@ export async function getSolanaQuote(
     // The caller's own request, not the API's echoed value: `partiallyFillable` isn't part of the quote
     // request, so the response says nothing about what the caller actually intends to sign.
     partiallyFillable,
+    ...(partnerFee ? { partnerFee } : undefined),
   }
 
   const quoteResults: QuoteResults = {

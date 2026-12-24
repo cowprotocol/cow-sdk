@@ -51,3 +51,18 @@ Set `PRIVATE_KEY` in `src/presign.ts`, then:
 ```
 pnpm --filter example-nodejs-viem dev:presign
 ```
+
+## EOA TWAP example
+
+`src/twap-eoa.ts` creates a TWAP from a plain EOA. The EOA’s CoW Shed owns the order.
+Anyone can call `pollFunds` to move a live part’s WETH from the EOA into the shed, even if the part never fills.
+The example sends up to two Sepolia transactions. It approves the Poller if needed, then sets up the TWAP
+through the CoW Shed factory. The shed grants the Vault Relayer an unlimited WETH allowance.
+
+Fund the EOA with Sepolia ETH for gas and 0.02 Sepolia WETH. Run one schedule at a time because TWAPs
+share the EOA’s Poller allowance. Set `PRIVATE_KEY` (0x-prefixed, test-only) and optionally `RPC_URL` in
+the environment or `examples/nodejs/viem/.env`, then run:
+
+```
+pnpm --filter example-nodejs-viem dev:twap-eoa
+```

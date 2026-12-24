@@ -1,5 +1,143 @@
 # Changelog
 
+## [6.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.3...sdk-bridging-v6.0.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **bridging:** make bungee provider read-only ([#1133](https://github.com/cowprotocol/cow-sdk/issues/1133))
+
+### ✨ Features
+
+* **bridging:** make bungee provider read-only ([#1133](https://github.com/cowprotocol/cow-sdk/issues/1133)) ([7de0795](https://github.com/cowprotocol/cow-sdk/commit/7de0795adbea337ecea69f26377368bbbbdf3f20))
+
+## [5.0.3](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.2...sdk-bridging-v5.0.3) (2026-12-17)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.5
+    * @cowprotocol/sdk-common bumped to 0.14.12
+    * @cowprotocol/sdk-config bumped to 3.0.1
+    * @cowprotocol/sdk-contracts-ts bumped to 5.0.1
+    * @cowprotocol/sdk-cow-shed bumped to 0.6.13
+    * @cowprotocol/sdk-order-book bumped to 6.0.0
+    * @cowprotocol/sdk-trading bumped to 3.0.0
+    * @cowprotocol/sdk-weiroll bumped to 0.2.19
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.28
+    * @cowprotocol/sdk-order-signing bumped to 1.1.33
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.1
+
+## [5.0.2](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.1...sdk-bridging-v5.0.2) (2026-12-15)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.1.0
+    * @cowprotocol/sdk-trading bumped to 2.8.8
+  * devDependencies
+    * @cowprotocol/sdk-order-signing bumped to 1.1.32
+
+## [5.0.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v5.0.0...sdk-bridging-v5.0.1) (2026-12-09)
+
+
+### 🐛 Bug Fixes
+
+* **bridge:** stop fallback intermediate-token on 429 ([#1126](https://github.com/cowprotocol/cow-sdk/issues/1126)) ([7f1b3a6](https://github.com/cowprotocol/cow-sdk/commit/7f1b3a6de963d5cbf7c804429af5e78b9c9bc3db))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-order-book bumped to 5.0.1
+    * @cowprotocol/sdk-trading bumped to 2.8.7
+  * devDependencies
+    * @cowprotocol/sdk-order-signing bumped to 1.1.31
+
+## [5.0.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v4.7.0...sdk-bridging-v5.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118))
+
+### ✨ Features
+
+* **chains:** remove Linea ([#1118](https://github.com/cowprotocol/cow-sdk/issues/1118)) ([b932c2d](https://github.com/cowprotocol/cow-sdk/commit/b932c2d4e28255293a7c434b59d05eb79e86f59a))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.4
+    * @cowprotocol/sdk-common bumped to 0.14.11
+    * @cowprotocol/sdk-config bumped to 3.0.0
+    * @cowprotocol/sdk-contracts-ts bumped to 5.0.0
+    * @cowprotocol/sdk-cow-shed bumped to 0.6.12
+    * @cowprotocol/sdk-order-book bumped to 5.0.0
+    * @cowprotocol/sdk-trading bumped to 2.8.6
+    * @cowprotocol/sdk-weiroll bumped to 0.2.18
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.27
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.27
+    * @cowprotocol/sdk-order-signing bumped to 1.1.30
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.0
+
+## [4.7.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v4.6.1...sdk-bridging-v4.7.0) (2026-11-30)
+
+
+### ✨ Features
+
+* **bridging:** add robinhood for Near bridging ([#1112](https://github.com/cowprotocol/cow-sdk/issues/1112)) ([3446297](https://github.com/cowprotocol/cow-sdk/commit/3446297c8a83576518a6f0e18c1b26f4a0423912))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.3
+    * @cowprotocol/sdk-common bumped to 0.14.10
+    * @cowprotocol/sdk-config bumped to 2.11.4
+    * @cowprotocol/sdk-contracts-ts bumped to 4.1.2
+    * @cowprotocol/sdk-cow-shed bumped to 0.6.11
+    * @cowprotocol/sdk-order-book bumped to 4.7.2
+    * @cowprotocol/sdk-trading bumped to 2.8.5
+    * @cowprotocol/sdk-weiroll bumped to 0.2.17
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.26
+    * @cowprotocol/sdk-order-signing bumped to 1.1.29
+    * @cowprotocol/sdk-viem-adapter bumped to 0.3.41
+
+## [4.6.1](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v4.6.0...sdk-bridging-v4.6.1) (2026-11-24)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-app-data bumped to 6.1.2
+    * @cowprotocol/sdk-common bumped to 0.14.9
+    * @cowprotocol/sdk-config bumped to 2.11.3
+    * @cowprotocol/sdk-contracts-ts bumped to 4.1.1
+    * @cowprotocol/sdk-cow-shed bumped to 0.6.10
+    * @cowprotocol/sdk-order-book bumped to 4.7.1
+    * @cowprotocol/sdk-trading bumped to 2.8.4
+    * @cowprotocol/sdk-weiroll bumped to 0.2.16
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.25
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.25
+    * @cowprotocol/sdk-order-signing bumped to 1.1.28
+    * @cowprotocol/sdk-viem-adapter bumped to 0.3.40
+
 ## [4.6.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-bridging-v4.5.4...sdk-bridging-v4.6.0) (2026-11-16)
 
 

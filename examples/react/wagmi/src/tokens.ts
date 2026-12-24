@@ -50,13 +50,6 @@ export const USDC_TOKENS: Record<SupportedChainId, TokenInfo> = {
     name: 'USD Coin',
     symbol: 'USDC',
   },
-  [SupportedChainId.LINEA]: {
-    chainId: SupportedChainId.LINEA,
-    address: '0x176211869cA2b568f2A7D4EE941E073a821EE1ff', // USDC (Native Linea)
-    decimals: 6,
-    name: 'USD Coin',
-    symbol: 'USDC',
-  },
   [SupportedChainId.PLASMA]: {
     // TODO: This is USDT, not USDC!!! Update if/when there's a USDC deployment on Plasma
     chainId: SupportedChainId.PLASMA,
