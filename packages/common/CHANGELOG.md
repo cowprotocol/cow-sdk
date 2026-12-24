@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.15.0](https://github.com/cowprotocol/cow-sdk/compare/sdk-common-v0.14.12...sdk-common-v0.15.0) (2026-12-24)
+
+
+### ✨ Features
+
+* **glamsterdam:** bump gas limits ([#1143](https://github.com/cowprotocol/cow-sdk/issues/1143)) ([bfb5506](https://github.com/cowprotocol/cow-sdk/commit/bfb55062d70f15cad782df9ee1d9720a14c0aa27))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-config bumped to 3.1.0
+
 ## [0.14.12](https://github.com/cowprotocol/cow-sdk/compare/sdk-common-v0.14.11...sdk-common-v0.14.12) (2026-12-17)
 
 

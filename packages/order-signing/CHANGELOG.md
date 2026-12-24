@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.34](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-signing-v1.1.33...sdk-order-signing-v1.1.34) (2026-12-24)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * @cowprotocol/sdk-common bumped to 0.15.0
+    * @cowprotocol/sdk-config bumped to 3.1.0
+    * @cowprotocol/sdk-contracts-ts bumped to 5.0.2
+    * @cowprotocol/sdk-order-book bumped to 6.0.1
+  * devDependencies
+    * @cowprotocol/sdk-ethers-v5-adapter bumped to 0.4.29
+    * @cowprotocol/sdk-ethers-v6-adapter bumped to 0.4.29
+    * @cowprotocol/sdk-viem-adapter bumped to 1.0.2
+
 ## [1.1.33](https://github.com/cowprotocol/cow-sdk/compare/sdk-order-signing-v1.1.32...sdk-order-signing-v1.1.33) (2026-12-17)
 
 
