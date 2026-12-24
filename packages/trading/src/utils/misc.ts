@@ -1,8 +1,9 @@
 import { LimitTradeParametersFromQuote, TradeParameters } from '../types'
 import { OrderQuoteResponse, QuoteAmountsAndCosts } from '@cowprotocol/sdk-order-book'
-import { ETH_ADDRESS, WRAPPED_NATIVE_CURRENCIES } from '@cowprotocol/sdk-config'
+import { ETH_ADDRESS, isStateGasChain, WRAPPED_NATIVE_CURRENCIES } from '@cowprotocol/sdk-config'
 import { SupportedChainId } from '@cowprotocol/sdk-config'
 import { areAddressesEqual } from '@cowprotocol/sdk-common'
+import { GAS_LIMIT_DEFAULT, STATE_GAS_LIMIT_DEFAULT } from '../consts'
 
 export function swapParamsToLimitOrderParams(
   params: TradeParameters,
@@ -19,6 +20,13 @@ export function swapParamsToLimitOrderParams(
 
 export function getIsEthFlowOrder(params: { sellToken: string }): boolean {
   return areAddressesEqual(params.sellToken, ETH_ADDRESS)
+}
+
+/**
+ * Returns the gas limit to use when the gas estimation of a transaction fails
+ */
+export function getFallbackGasLimit(chainId: SupportedChainId): bigint {
+  return isStateGasChain(chainId) ? STATE_GAS_LIMIT_DEFAULT : GAS_LIMIT_DEFAULT
 }
 
 /**

@@ -56,6 +56,20 @@ describe('getPreSignTransaction', () => {
     })
   })
 
+  it.each([
+    [SupportedChainId.MAINNET, 360_000],
+    [SupportedChainId.SEPOLIA, 360_000],
+    [SupportedChainId.GNOSIS_CHAIN, 180_000],
+  ])('Should use the fallback gas limit + 20%% on chain %s when gas estimation fails', async (chainId, expected) => {
+    const { estimateGas } = (ContractFactory.createSettlementContract as jest.Mock)()
+    estimateGas.setPreSignature.mockRejectedValueOnce(new Error('Gas estimation failed'))
+    setGlobalAdapter(adapters.viemAdapter)
+
+    const result = await getPreSignTransaction(adapters.viemAdapter.signer, chainId, orderId)
+
+    expect(+result.gasLimit).toBe(expected)
+  })
+
   it('Tx value should always be zero', async () => {
     const adapterNames = Object.keys(adapters) as Array<keyof typeof adapters>
     const results: any[] = []

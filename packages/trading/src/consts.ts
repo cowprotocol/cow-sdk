@@ -15,3 +15,5 @@ export const SIGN_SCHEME_MAP: Record<EcdsaSigningScheme, SigningScheme> = {
 
 // Use a 150K gas as a fallback if there's issue calculating the gas estimation (fixes some issues with some nodes failing to calculate gas costs for SC wallets)
 export const GAS_LIMIT_DEFAULT = BigInt(150000)
+// For chains where `isStateGasChain` is true. On Sepolia, `createOrder` uses 144k gas directly and 191k through a Safe
+export const STATE_GAS_LIMIT_DEFAULT = BigInt(300000)

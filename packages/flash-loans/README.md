@@ -360,16 +360,22 @@ const result = await flashLoanSdk.collateralSwap(
 
 ## Custom Hook Gas Limits
 
-The SDK uses default gas limits for pre and post-execution hooks (300,000 and 600,000 respectively). You can customize these limits per operation if needed.
+The SDK uses default gas limits for pre and post-execution hooks. You can customize these limits per operation if needed.
 
 ### Default Gas Limits
 
-- **Pre-hook**: 300,000 gas (deploys adapter and sets up flash loan)
-- **Post-hook**: 600,000 gas (executes swap and repays flash loan)
+| Chain             | Pre-hook (deploys adapter and sets up flash loan) | Post-hook (executes swap and repays flash loan) |
+| ----------------- | ------------------------------------------------- | ----------------------------------------------- |
+| Ethereum, Sepolia | 1,200,000                                         | 1,500,000                                       |
+| Other chains      | 300,000                                           | 600,000                                         |
+
+Ethereum and Sepolia need more because the Glamsterdam fork makes new storage about 5x more expensive ([EIP-8037](https://eips.ethereum.org/EIPS/eip-8037)).
+
+> **If you set your own limits, check them for Ethereum.** The limits are signed into the order, and a hook that runs out of gas fails. Orders signed before the fork can fill after it, so on Ethereum don't go below the defaults above.
 
 ### Customizing Gas Limits
 
-You can override gas limits in two ways:
+You can override gas limits in two ways. The values in these examples are for Gnosis Chain and are too low for Ethereum and Sepolia.
 
 #### 1. Per-Operation Override
 
@@ -403,7 +409,7 @@ const result = await flashLoanSdk.collateralSwap(
 
 #### 2. SDK-Wide Default Override
 
-Set custom defaults when initializing the SDK:
+Set custom defaults when initializing the SDK. They replace the defaults on every chain, so use a separate instance for Ethereum if you need different values there:
 
 ```typescript
 const flashLoanSdk = new AaveCollateralSwapSdk({
