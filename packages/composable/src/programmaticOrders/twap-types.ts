@@ -3,6 +3,8 @@ import type { OrderStatus } from '@cowprotocol/sdk-order-book'
 
 import type { ProgrammaticOrderStatus } from './types'
 
+export type TwapVariant = 'twap' | 'dca'
+
 /** Input for querying TWAP orders. */
 export interface GetTwapOrdersParams {
   /** EOA or Safe that created the TWAP order. Do not pass a CoWShed proxy address. */
@@ -11,6 +13,8 @@ export interface GetTwapOrdersParams {
   chainId: SupportedChainId
   /** Return only orders updated at or after this indexer block. */
   updatedAtBlockGte?: bigint
+  /** Filter by variant before pagination. Omit to include both variants. */
+  twapVariant?: TwapVariant
 }
 
 /** Input for querying one TWAP order. */
@@ -117,6 +121,8 @@ export interface TwapOrder {
   status: TwapStatus
   /** Indexer lifecycle: Active, Cancelled, or Completed. Completed means no more parts can be produced. */
   lifecycleStatus: ProgrammaticOrderStatus
+  /** Variant derived from the indexed parent salt, when available. */
+  twapVariant?: TwapVariant
   /** Unix creation time in seconds. */
   createdAt: number
   /** Hash of the transaction that created the TWAP order. */
