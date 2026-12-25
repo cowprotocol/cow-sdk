@@ -356,6 +356,24 @@ describe('getQuote', () => {
       }
     })
 
+    it('Should send only validTo when quoteRequest overrides validity on default validFor path', async () => {
+      const adapterNames = Object.keys(adapters) as Array<keyof typeof adapters>
+      const exactValidTo = 2524608000
+
+      for (const adapterName of adapterNames) {
+        setGlobalAdapter(adapters[adapterName])
+        await getQuoteWithSigner(
+          { ...defaultOrderParams, signer: adapters[adapterName].signer },
+          { quoteRequest: { validTo: exactValidTo } },
+          orderBookApiMock,
+        )
+
+        const call = getQuoteMock.mock.calls[getQuoteMock.mock.calls.length - 1][0]
+        expect(call.validTo).toBe(exactValidTo)
+        expect(call.validFor).toBeUndefined()
+      }
+    })
+
     it('Should throw error when both validFor and validTo are provided', async () => {
       const adapterNames = Object.keys(adapters) as Array<keyof typeof adapters>
       const exactValidTo = 2524608000 // January 1, 2050 00:00:00 UTC

@@ -137,6 +137,21 @@ export async function getQuoteRaw(
     ...advancedSettings?.quoteRequest,
   }
 
+  const overrideValidTo = advancedSettings?.quoteRequest?.validTo
+  const overrideValidFor = advancedSettings?.quoteRequest?.validFor
+  if (overrideValidTo !== undefined && overrideValidFor !== undefined) {
+    throw new Error(
+      'Cannot specify both validFor and validTo. Use validFor for relative time or validTo for absolute time.',
+    )
+  }
+  if (quoteRequest.validTo !== undefined && quoteRequest.validFor !== undefined) {
+    if (overrideValidTo !== undefined) {
+      delete quoteRequest.validFor
+    } else if (overrideValidFor !== undefined) {
+      delete quoteRequest.validTo
+    }
+  }
+
   log('Getting quote...')
 
   const quote = await orderBookApi.getQuote(quoteRequest)
