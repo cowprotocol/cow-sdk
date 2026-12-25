@@ -65,7 +65,11 @@ const POLL_FUNDS_DAPP_ID = 'cow-swap://libs/hook-dapp-lib/twap/eoa-poll-funds'
  *
  * To cancel later, through `executeOwnHooks`: call ComposableCoW.remove(twap.id) using
  * `twap.removeCalldata`, and optionally Poller.revokeFromShed using `poller.encodeRevokeFromShed(...)`.
- * Neither resets token allowances or withdraws unspent tokens.
+ * `remove` stops settlement, but an open part can still show as open in the order book until expiry.
+ * To mark it as cancelled there, add GPv2Settlement.invalidateOrder(orderUid) to the same batch.
+ * Page through `getTwapPartOrders({ eventId, chainId })` on a `ProgrammaticOrderApi` instance and use
+ * the current open part's `orderUid`. The list includes future parts. Skip invalidation if none is open.
+ * None of these calls resets token allowances or withdraws unspent tokens.
  *
  * Note: the EOA must hold 0.02 Sepolia WETH and Sepolia ETH for gas.
  */
