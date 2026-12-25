@@ -165,7 +165,7 @@ export class ViemAdapter extends AbstractProviderAdapter<ViemTypes> {
       data: txParams.data as `0x${string}` | undefined,
       value: txParams.value ? BigInt(txParams.value.toString()) : undefined,
     })
-    return result.toString()
+    return result.data ?? '0x'
   }
 
   async readContract(
