@@ -117,12 +117,13 @@ const orderBookApi = new OrderBookApi({
 
 ### Custom API Endpoints
 
+Set `baseUrls` for the chains you want to override. Other chains use the default endpoint for the selected environment. If an API key is configured, the default is the partner endpoint.
+
 ```typescript
 const orderBookApi = new OrderBookApi({
   chainId: SupportedChainId.MAINNET,
   baseUrls: {
     [SupportedChainId.MAINNET]: 'https://your-custom-endpoint.com',
-    [SupportedChainId.GNOSIS_CHAIN]: 'https://your-gnosis-endpoint.com',
   },
 })
 ```
