@@ -523,7 +523,7 @@ export class OrderBookApi {
    */
   getOrderLink(orderUid: UID, contextOverride?: PartialApiContext): string {
     const context = this.getContextWithOverride(contextOverride ?? {})
-    return this.getApiBaseUrls(context)[context.chainId] + `/api/v1/orders/${orderUid}`
+    return this.getApiBaseUrl(context) + `/api/v1/orders/${orderUid}`
   }
 
   /**
@@ -536,17 +536,18 @@ export class OrderBookApi {
   }
 
   /**
-   * Get the base URLs for the API endpoints given the context.
-   * Uses partner URLs when apiKey is set (and no custom baseUrls override).
-   * @param context The merged API context for the request.
-   * @returns The base URLs for the API endpoints.
+   * Resolve the API endpoint for the active chain. When a custom URL is absent,
+   * use the partner endpoint if an API key is set, or the public endpoint otherwise.
    */
-  private getApiBaseUrls(context: ApiContext): ApiBaseUrls {
-    if (context.baseUrls) return context.baseUrls
-    if (context.apiKey) {
-      return context.env === 'prod' ? ORDER_BOOK_PARTNER_PROD_CONFIG : ORDER_BOOK_PARTNER_STAGING_CONFIG
+  private getApiBaseUrl(context: ApiContext): string {
+    const { chainId, env, apiKey, baseUrls } = context
+    const customUrl = baseUrls?.[chainId]
+    if (customUrl !== undefined) return customUrl
+
+    if (apiKey) {
+      return (env === 'prod' ? ORDER_BOOK_PARTNER_PROD_CONFIG : ORDER_BOOK_PARTNER_STAGING_CONFIG)[chainId]
     }
-    return context.env === 'prod' ? ORDER_BOOK_PROD_CONFIG : ORDER_BOOK_STAGING_CONFIG
+    return (env === 'prod' ? ORDER_BOOK_PROD_CONFIG : ORDER_BOOK_STAGING_CONFIG)[chainId]
   }
 
   /**
@@ -571,8 +572,8 @@ export class OrderBookApi {
     rateLimiter = this.getRateLimiter(contextOverride),
   ): Promise<T> {
     const context = this.getContextWithOverride(contextOverride)
-    const { chainId, backoffOpts: _backoffOpts, apiKey, bearerToken } = context
-    const baseUrl = this.getApiBaseUrls(context)[chainId]
+    const { backoffOpts: _backoffOpts, apiKey, bearerToken } = context
+    const baseUrl = this.getApiBaseUrl(context)
     const backoffOpts = _backoffOpts || DEFAULT_BACKOFF_OPTIONS
     const additionalHeaders = {
       ...(bearerToken ? { Authorization: `Bearer ${bearerToken}` } : undefined),

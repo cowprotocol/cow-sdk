@@ -128,6 +128,47 @@ describe('CoW Api', () => {
     expect(orderLink).toEqual(`https://api.cow.fi/xdai/api/v1/orders/${ORDER_RESPONSE.uid}`)
   })
 
+  test('uses a custom order book URL for the configured chain', async () => {
+    const client = new OrderBookApi({
+      chainId: SupportedChainId.GNOSIS_CHAIN,
+      baseUrls: { [SupportedChainId.GNOSIS_CHAIN]: 'https://orderbook.example' },
+    })
+    fetchMock.mockResponseOnce(JSON.stringify('v1.2.3'), { status: HTTP_STATUS_OK, headers: HEADERS })
+
+    await client.getVersion()
+
+    expect(fetchMock).toHaveBeenCalledWith('https://orderbook.example/api/v1/version', FETCH_RESPONSE_PARAMETERS)
+    expect(client.getOrderLink(ORDER_RESPONSE.uid)).toBe(
+      `https://orderbook.example/api/v1/orders/${ORDER_RESPONSE.uid}`,
+    )
+  })
+
+  test('uses the public default URL on a chain with no custom endpoint', async () => {
+    const client = new OrderBookApi({
+      chainId: SupportedChainId.GNOSIS_CHAIN,
+      baseUrls: { [SupportedChainId.MAINNET]: 'https://orderbook.example' },
+    })
+    fetchMock.mockResponseOnce(JSON.stringify('v1.2.3'), { status: HTTP_STATUS_OK, headers: HEADERS })
+
+    await client.getVersion()
+
+    expect(fetchMock).toHaveBeenCalledWith('https://api.cow.fi/xdai/api/v1/version', FETCH_RESPONSE_PARAMETERS)
+    expect(client.getOrderLink(ORDER_RESPONSE.uid)).toBe(`https://api.cow.fi/xdai/api/v1/orders/${ORDER_RESPONSE.uid}`)
+  })
+
+  test('uses the partner staging URL for an authenticated chain with no custom endpoint', () => {
+    const client = new OrderBookApi({
+      chainId: SupportedChainId.GNOSIS_CHAIN,
+      env: 'staging',
+      apiKey: 'test-api-key',
+      baseUrls: { [SupportedChainId.MAINNET]: 'https://orderbook.example' },
+    })
+
+    expect(client.getOrderLink(ORDER_RESPONSE.uid)).toBe(
+      `https://partners.barn.cow.fi/xdai/api/v1/orders/${ORDER_RESPONSE.uid}`,
+    )
+  })
+
   test('Valid: Get an order', async () => {
     // given
     fetchMock.mockResponseOnce(JSON.stringify(ORDER_RESPONSE), {
