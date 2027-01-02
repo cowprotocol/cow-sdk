@@ -1,5 +1,7 @@
 import { ETH_FLOW_DEFAULT_SLIPPAGE_BPS } from './consts'
-import { getQuoteWithSigner, getQuoteWithoutSigner } from './getQuote'
+import { getQuoteRaw, getQuoteWithSigner, getQuoteWithoutSigner } from './getQuote'
+import { getOrderToSubmit } from './getOrderToSubmit'
+import { swapParamsToLimitOrderParams } from './utils/misc'
 import { QuoterParameters, SwapParameters } from './types'
 import { ETH_ADDRESS, WRAPPED_NATIVE_CURRENCIES, SupportedChainId } from '@cowprotocol/sdk-config'
 import { OrderBookApi, OrderKind, OrderQuoteResponse, PriceQuality } from '@cowprotocol/sdk-order-book'
@@ -354,6 +356,158 @@ describe('getQuote', () => {
         expect(call.validTo).toBe(exactValidTo)
         expect(call.validFor).toBeUndefined()
       }
+    })
+
+    it('Should send only validTo when quoteRequest overrides validity on default validFor path', async () => {
+      const adapterNames = Object.keys(adapters) as Array<keyof typeof adapters>
+      const exactValidTo = 2524608000
+      const owner = '0xfb3c7eb936caa12b5a884d612393969a557d4307' as AccountAddress
+
+      for (const adapterName of adapterNames) {
+        setGlobalAdapter(adapters[adapterName])
+        const params = { ...defaultOrderParams, signer: adapters[adapterName].signer, owner, validFor: 600 }
+        const { result } = await getQuoteWithSigner(params, { quoteRequest: { validTo: exactValidTo } }, orderBookApiMock)
+
+        const call = getQuoteMock.mock.calls[getQuoteMock.mock.calls.length - 1][0]
+        const limitParams = swapParamsToLimitOrderParams(result.tradeParameters, quoteResponseMock)
+        const orderToSubmit = getOrderToSubmit(result)
+        expect(call.validTo).toBe(exactValidTo)
+        expect(call.validFor).toBeUndefined()
+        expect(result.tradeParameters.validTo).toBe(exactValidTo)
+        expect('validFor' in result.tradeParameters).toBe(false)
+        expect(limitParams.validTo).toBe(exactValidTo)
+        expect('validFor' in limitParams).toBe(false)
+        expect(result.orderToSign.validTo).toBe(exactValidTo)
+        expect(orderToSubmit.validTo).toBe(exactValidTo)
+        expect(params.validFor).toBe(600)
+        expect(params.validTo).toBeUndefined()
+      }
+    })
+
+    it('Should propagate quoteRequest validTo override on suggested slippage branch', async () => {
+      resolveSlippageSuggestion.mockResolvedValue({ slippageBps: 200 })
+      const exactValidTo = 2524608000
+      const owner = '0xfb3c7eb936caa12b5a884d612393969a557d4307' as AccountAddress
+      setGlobalAdapter(adapters.ethersV5Adapter)
+
+      const params = {
+        ...defaultOrderParams,
+        signer: adapters.ethersV5Adapter.signer,
+        owner,
+        slippageBps: undefined,
+        validFor: 600,
+      }
+      const { result } = await getQuoteWithSigner(params, { quoteRequest: { validTo: exactValidTo } }, orderBookApiMock)
+
+      const call = getQuoteMock.mock.calls[getQuoteMock.mock.calls.length - 1][0]
+      const limitParams = swapParamsToLimitOrderParams(result.tradeParameters, quoteResponseMock)
+      const orderToSubmit = getOrderToSubmit(result)
+      expect(call.validTo).toBe(exactValidTo)
+      expect(call.validFor).toBeUndefined()
+      expect(result.tradeParameters.validTo).toBe(exactValidTo)
+      expect(result.tradeParameters.slippageBps).toBe(200)
+      expect('validFor' in result.tradeParameters).toBe(false)
+      expect(limitParams.validTo).toBe(exactValidTo)
+      expect('validFor' in limitParams).toBe(false)
+      expect(result.orderToSign.validTo).toBe(exactValidTo)
+      expect(orderToSubmit.validTo).toBe(exactValidTo)
+      expect(params.validFor).toBe(600)
+    })
+
+    it('Should propagate quoteRequest validFor override on default return branch', async () => {
+      const exactValidTo = 2524608000
+      const overrideValidFor = 900
+      const owner = '0xfb3c7eb936caa12b5a884d612393969a557d4307' as AccountAddress
+      const nowSeconds = Math.floor(Date.now() / 1000)
+      const dateNowSpy = jest.spyOn(Date, 'now').mockReturnValue(nowSeconds * 1000)
+      try {
+        setGlobalAdapter(adapters.ethersV5Adapter)
+
+        const params = {
+          ...defaultOrderParams,
+          signer: adapters.ethersV5Adapter.signer,
+          owner,
+          validTo: exactValidTo,
+        }
+        const { result } = await getQuoteWithSigner(
+          params,
+          { quoteRequest: { validFor: overrideValidFor } },
+          orderBookApiMock,
+        )
+
+        const call = getQuoteMock.mock.calls[getQuoteMock.mock.calls.length - 1][0]
+        const limitParams = swapParamsToLimitOrderParams(result.tradeParameters, quoteResponseMock)
+        const orderToSubmit = getOrderToSubmit(result)
+        expect(call.validFor).toBe(overrideValidFor)
+        expect(call.validTo).toBeUndefined()
+        expect(result.tradeParameters.validFor).toBe(overrideValidFor)
+        expect('validTo' in result.tradeParameters).toBe(false)
+        expect(limitParams.validFor).toBe(overrideValidFor)
+        expect('validTo' in limitParams).toBe(false)
+        expect(result.orderToSign.validTo).toBe(nowSeconds + overrideValidFor)
+        expect(orderToSubmit.validTo).toBe(nowSeconds + overrideValidFor)
+        expect(params.validTo).toBe(exactValidTo)
+      } finally {
+        dateNowSpy.mockRestore()
+      }
+    })
+
+    it('Should propagate quoteRequest validFor override on suggested slippage branch', async () => {
+      resolveSlippageSuggestion.mockResolvedValue({ slippageBps: 200 })
+      const exactValidTo = 2524608000
+      const overrideValidFor = 900
+      const owner = '0xfb3c7eb936caa12b5a884d612393969a557d4307' as AccountAddress
+      const nowSeconds = Math.floor(Date.now() / 1000)
+      const dateNowSpy = jest.spyOn(Date, 'now').mockReturnValue(nowSeconds * 1000)
+      try {
+        setGlobalAdapter(adapters.ethersV5Adapter)
+
+        const params = {
+          ...defaultOrderParams,
+          signer: adapters.ethersV5Adapter.signer,
+          owner,
+          slippageBps: undefined,
+          validTo: exactValidTo,
+        }
+        const { result } = await getQuoteWithSigner(
+          params,
+          { quoteRequest: { validFor: overrideValidFor } },
+          orderBookApiMock,
+        )
+
+        const call = getQuoteMock.mock.calls[getQuoteMock.mock.calls.length - 1][0]
+        const limitParams = swapParamsToLimitOrderParams(result.tradeParameters, quoteResponseMock)
+        const orderToSubmit = getOrderToSubmit(result)
+        expect(call.validFor).toBe(overrideValidFor)
+        expect(call.validTo).toBeUndefined()
+        expect(result.tradeParameters.validFor).toBe(overrideValidFor)
+        expect(result.tradeParameters.slippageBps).toBe(200)
+        expect('validTo' in result.tradeParameters).toBe(false)
+        expect(limitParams.validFor).toBe(overrideValidFor)
+        expect('validTo' in limitParams).toBe(false)
+        expect(result.orderToSign.validTo).toBe(nowSeconds + overrideValidFor)
+        expect(orderToSubmit.validTo).toBe(nowSeconds + overrideValidFor)
+        expect(params.validTo).toBe(exactValidTo)
+      } finally {
+        dateNowSpy.mockRestore()
+      }
+    })
+
+    it('Should preserve tradeParameters reference in getQuoteRaw when no validity override exists', async () => {
+      setGlobalAdapter(adapters.ethersV5Adapter)
+      const params = { ...defaultOrderParams }
+      const raw = await getQuoteRaw(
+        params,
+        {
+          chainId: defaultOrderParams.chainId,
+          appCode: defaultOrderParams.appCode,
+          account: '0xfb3c7eb936caa12b5a884d612393969a557d4307' as AccountAddress,
+        },
+        {},
+        orderBookApiMock,
+      )
+
+      expect(raw.tradeParameters).toBe(params)
     })
 
     it('Should throw error when both validFor and validTo are provided', async () => {
