@@ -137,19 +137,36 @@ export async function getQuoteRaw(
     ...advancedSettings?.quoteRequest,
   }
 
-  const overrideValidTo = advancedSettings?.quoteRequest?.validTo
-  const overrideValidFor = advancedSettings?.quoteRequest?.validFor
+  const quoteRequestOverride = advancedSettings?.quoteRequest as
+    | { validTo?: number; validFor?: number }
+    | undefined
+  const overrideValidTo = quoteRequestOverride?.validTo
+  const overrideValidFor = quoteRequestOverride?.validFor
   if (overrideValidTo !== undefined && overrideValidFor !== undefined) {
     throw new Error(
       'Cannot specify both validFor and validTo. Use validFor for relative time or validTo for absolute time.',
     )
   }
-  if (quoteRequest.validTo !== undefined && quoteRequest.validFor !== undefined) {
+  const quoteRequestWithValidity = quoteRequest as OrderQuoteRequest & {
+    validTo?: number
+    validFor?: number
+  }
+  if (quoteRequestWithValidity.validTo !== undefined && quoteRequestWithValidity.validFor !== undefined) {
     if (overrideValidTo !== undefined) {
-      delete quoteRequest.validFor
+      delete quoteRequestWithValidity.validFor
     } else if (overrideValidFor !== undefined) {
-      delete quoteRequest.validTo
+      delete quoteRequestWithValidity.validTo
     }
+  }
+
+  const hasValidityOverride = overrideValidTo !== undefined || overrideValidFor !== undefined
+  const returnedTradeParameters: TradeParameters = hasValidityOverride ? { ..._tradeParameters } : _tradeParameters
+  if (overrideValidTo !== undefined) {
+    returnedTradeParameters.validTo = overrideValidTo
+    delete returnedTradeParameters.validFor
+  } else if (overrideValidFor !== undefined) {
+    returnedTradeParameters.validFor = overrideValidFor
+    delete returnedTradeParameters.validTo
   }
 
   log('Getting quote...')
@@ -205,7 +222,7 @@ export async function getQuoteRaw(
       return {
         ...commonResult,
         appDataInfo: newAppDataInfo,
-        tradeParameters: { ..._tradeParameters, slippageBps: suggestedSlippageBps },
+        tradeParameters: { ...returnedTradeParameters, slippageBps: suggestedSlippageBps },
         slippageBps: suggestedSlippageBps,
       }
     } else {
@@ -217,7 +234,7 @@ export async function getQuoteRaw(
     ...commonResult,
     appDataInfo,
     // Return the original tradeParameters to not expose all intermediate changes
-    tradeParameters: _tradeParameters,
+    tradeParameters: returnedTradeParameters,
     slippageBps: slippageBpsOrDefault,
   }
 }
